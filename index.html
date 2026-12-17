@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f7f6ee">
+<meta name="robots" content="noindex, nofollow">
+<title>Comptes rendus de réunion</title>
+<style>
+  :root {
+    --papier: #f7f6ee; --blanc: #ffffff; --encre: #1c2523; --encre-douce: #5a6663;
+    --vert: #1a4c44; --vert-fonce: #143a34; --vert-pale: #e6efe9; --rouge: #d62331; --filet: #dfe0d2;
+    --alerte: #8a5a00; --alerte-fond: #f7efd9; --erreur: #a3201b; --erreur-fond: #f8e3e1;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--papier); color: var(--encre);
+    font-family: "Poppins", "Segoe UI", system-ui, -apple-system, Arial, sans-serif; font-size: 16px; line-height: 1.5; }
+  header { border-top: 4px solid var(--rouge); padding: 18px 20px 6px; max-width: 760px; margin: 0 auto;
+    display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
+  header p { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--encre-douce); }
+  header h1 { margin: 2px 0 0; font-size: 22px; font-weight: 600; }
+  main { padding: 4px 20px 40px; max-width: 760px; margin: 0 auto; }
+  h2 { font-size: 17px; font-weight: 600; margin: 0 0 4px; }
+  .carte { background: var(--blanc); border: 1px solid var(--filet); border-radius: 8px; padding: 18px; margin-top: 14px; }
+  label { display: block; font-size: 14px; font-weight: 600; margin: 12px 0 4px; }
+  input, textarea { width: 100%; font: inherit; padding: 10px 12px; border: 1px solid #b9bcae; border-radius: 6px; background: var(--blanc); color: var(--encre); }
+  textarea { min-height: 64px; resize: vertical; }
+  input:focus-visible, textarea:focus-visible, button:focus-visible { outline: 2px solid var(--vert); outline-offset: 2px; }
+  .aide { font-size: 13px; color: var(--encre-douce); margin: 4px 0 0; font-weight: 400; }
+  button { font: inherit; font-weight: 600; border: 0; border-radius: 6px; padding: 12px 18px; cursor: pointer; }
+  .principal { background: var(--vert); color: #fff; }
+  .principal:hover { background: var(--vert-fonce); }
+  .secondaire { background: var(--blanc); color: var(--vert); border: 1px solid var(--vert); }
+  .lien { background: none; color: var(--vert); text-decoration: underline; padding: 6px 0; font-weight: 500; font-size: 14px; }
+  button:disabled { opacity: .5; cursor: default; }
+  .large { width: 100%; margin-top: 14px; }
+  .boutons { display: grid; grid-template-columns: 1fr; gap: 10px; margin-top: 14px; }
+  @media (min-width: 620px) { .boutons.deux { grid-template-columns: 1fr 1fr; } }
+  .boutons button small { display: block; font-weight: 400; font-size: 12px; opacity: .85; }
+  .rec { text-align: center; }
+  .chrono { font-size: 44px; font-weight: 600; font-variant-numeric: tabular-nums; margin: 6px 0 2px; }
+  .point { display: inline-block; width: 12px; height: 12px; border-radius: 50%; background: var(--rouge); margin-right: 8px; animation: clign 1.4s infinite; }
+  @media (prefers-reduced-motion: reduce) { .point { animation: none; } }
+  @keyframes clign { 50% { opacity: .25; } }
+  .niveau { height: 8px; background: #ecebe0; border-radius: 4px; overflow: hidden; margin: 14px 0 4px; }
+  .niveau span { display: block; height: 100%; width: 0; background: var(--vert); transition: width .1s; }
+  .etat { border-radius: 6px; padding: 10px 12px; margin-top: 14px; font-size: 14px; }
+  .etat.ok { background: var(--vert-pale); color: var(--vert); }
+  .etat.alerte { background: var(--alerte-fond); color: var(--alerte); }
+  .etat.erreur { background: var(--erreur-fond); color: var(--erreur); }
+  .etat a { color: inherit; font-weight: 600; }
+  .masque { display: none !important; }
+  .tete { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+  .cr-ligne { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0; border-top: 1px solid var(--filet); }
+  .cr-ligne:first-child { border-top: 0; }
+  .cr-ligne b { display: block; font-weight: 600; }
+  .cr-ligne small { color: var(--encre-douce); }
+  .cr-ligne small.echec { color: var(--erreur); }
+  .cr-ligne button { flex: none; padding: 8px 16px; }
+  .vide { color: var(--encre-douce); font-size: 14px; margin: 6px 0 0; }
+  .puces { display: flex; flex-wrap: wrap; gap: 8px; }
+  .puces label { display: inline-flex; align-items: center; gap: 6px; margin: 0; font-weight: 500; font-size: 14px;
+    border: 1px solid #b9bcae; border-radius: 999px; padding: 6px 12px; background: var(--blanc); cursor: pointer; }
+  .puces input { width: auto; margin: 0; accent-color: var(--vert); }
+  .puces label:has(input:checked) { border-color: var(--vert); background: var(--vert-pale); }
+  .duo { display: grid; grid-template-columns: 150px 1fr; gap: 8px; align-items: center; margin-top: 6px; }
+  .duo span { font-size: 14px; }
+  .rangee { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+  .rangee .principal { flex: 1 1 260px; }
+  .rangee .secondaire { flex: 1 1 120px; }
+  ol.etapes { margin: 8px 0 0; padding-left: 20px; font-size: 14px; }
+  ol.etapes li { margin-bottom: 4px; }
+  footer { font-size: 12px; color: var(--encre-douce); text-align: center; padding: 0 20px 24px; max-width: 760px; margin: 0 auto; }
+  footer a { color: inherit; }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <p>Lyophilise &amp; Co · outil interne</p>
+    <h1>Comptes rendus de réunion</h1>
+  </div>
+  <button class="lien masque" id="b-deconnexion">Se déconnecter</button>
+</header>
+<main>
+
+  <section id="vue-connexion" class="carte masque" aria-labelledby="t-connexion">
+    <h2 id="t-connexion">Connexion</h2>
+    <p class="aide">À faire une seule fois sur chaque appareil (ordinateur, téléphone).</p>
+    <label for="c-email">E-mail professionnel</label>
+    <input id="c-email" type="email" inputmode="email" autocomplete="email" placeholder="prenom@lyophilise.com">
+    <label for="c-code">Code personnel</label>
+    <input id="c-code" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="xxxx-xxxx-xxxx">
+    <p class="aide">Donné par le référent outils. Il ne sert qu'à vous : ne le partagez pas.</p>
+    <button class="principal large" id="b-connexion">Se connecter</button>
+    <div id="m-connexion" class="etat erreur masque" role="alert"></div>
+  </section>
+
+  <div id="vue-accueil" class="masque">
+    <section class="carte" aria-labelledby="t-mes">
+      <div class="tete">
+        <h2 id="t-mes">Mes comptes rendus à relire</h2>
+        <button class="lien" id="b-actualiser">Actualiser</button>
+      </div>
+      <div id="liste-cr"></div>
+      <div id="m-accueil" class="etat masque" role="status"></div>
+    </section>
+
+    <section class="carte" aria-labelledby="t-nouveau">
+      <h2 id="t-nouveau">Enregistrer une réunion</h2>
+      <label for="p-titre">Titre</label>
+      <input id="p-titre">
+      <label for="p-part">Participants <span class="aide">(facultatif, séparés par des virgules)</span></label>
+      <input id="p-part" placeholder="Julie Martin, Thomas Leroy…">
+      <p class="aide">Aide à mettre un nom sur chaque voix.</p>
+      <div class="etat alerte">Prévenez les participants que la réunion est enregistrée.</div>
+      <div class="boutons" id="boutons-rec">
+        <button class="principal" id="b-presentiel">Réunion en présentiel<small>avec le micro de cet appareil</small></button>
+        <button class="secondaire masque" id="b-visio">Visio sur cet ordinateur<small>Teams, Meet, Zoom… micro + son de la visio</small></button>
+      </div>
+      <div id="aide-visio" class="aide masque">
+        <ol class="etapes">
+          <li>Cliquez sur « Visio sur cet ordinateur ».</li>
+          <li>Visio dans le navigateur (Meet, Teams web) : choisissez l'<b>onglet</b> de la visio et cochez <b>« Partager l'audio de l'onglet »</b>.</li>
+          <li>Visio dans une application (Teams, Zoom) : choisissez <b>« Écran entier »</b> et cochez <b>« Partager l'audio du système »</b> (Chrome ou Edge sur Windows).</li>
+        </ol>
+      </div>
+      <div id="m-prepa" class="etat erreur masque" role="alert"></div>
+    </section>
+  </div>
+
+  <section id="vue-rec" class="carte rec masque" aria-live="polite">
+    <p style="margin:0;font-weight:600;"><span class="point" aria-hidden="true"></span><span id="rec-type">Enregistrement en cours</span></p>
+    <div class="chrono" id="chrono">0:00:00</div>
+    <p class="aide" id="rec-titre"></p>
+    <div class="niveau" aria-hidden="true"><span id="niveau"></span></div>
+    <p class="aide">Niveau du son</p>
+    <button class="principal large" id="b-arreter">Arrêter et envoyer</button>
+    <div id="m-rec" class="etat alerte masque"></div>
+  </section>
+
+  <section id="vue-envoi" class="carte masque" aria-live="polite">
+    <h2 id="envoi-titre">Envoi en cours…</h2>
+    <div id="m-envoi" class="etat"></div>
+    <button class="secondaire large masque" id="b-reessayer">Réessayer l'envoi</button>
+    <button class="secondaire large masque" id="b-telecharger">Garder le fichier sur cet appareil</button>
+    <button class="principal large masque" id="b-retour">Retour à mes comptes rendus</button>
+  </section>
+
+  <section id="vue-relire" class="carte masque" aria-labelledby="t-relire">
+    <p class="aide" id="rl-infos" style="margin:0;"></p>
+    <h2 id="t-relire" style="margin-top:2px;">Relire le compte rendu</h2>
+    <div id="rl-form">
+      <label for="rl-titre">Titre</label>
+      <input id="rl-titre">
+      <label>Services concernés</label>
+      <div class="puces" id="rl-cats"></div>
+      <label>Qui parle ?</label>
+      <p class="aide" style="margin-top:0;">Noms proposés d'après la conversation : corrigez si besoin.</p>
+      <div id="rl-noms"></div>
+      <label for="rl-resume">Résumé</label>
+      <textarea id="rl-resume" rows="7"></textarea>
+      <label for="rl-dec">Décisions <span class="aide">(une par ligne)</span></label>
+      <textarea id="rl-dec" rows="3"></textarea>
+      <label for="rl-act">Actions <span class="aide">(une par ligne : Qui | Quoi | Échéance)</span></label>
+      <textarea id="rl-act" rows="4"></textarea>
+      <label for="rl-pts">Points clés <span class="aide">(un par ligne)</span></label>
+      <textarea id="rl-pts" rows="4"></textarea>
+      <label for="rl-qs">Questions ouvertes <span class="aide">(une par ligne)</span></label>
+      <textarea id="rl-qs" rows="3"></textarea>
+    </div>
+    <div class="rangee">
+      <button class="principal" id="b-valider">Valider et envoyer dans Notion</button>
+      <button class="secondaire" id="b-plustard">Plus tard</button>
+      <button class="secondaire" id="b-supprimer">Supprimer</button>
+    </div>
+    <div id="m-relire" class="etat erreur masque" role="alert"></div>
+  </section>
+</main>
+<footer>
+  L'audio est supprimé après transcription. Vos comptes rendus ne sont visibles que par vous jusqu'à ce que vous les validiez ;
+  ils sont alors classés dans <a href="https://app.notion.com/p/27a2a4234a0b80c883a7d4c53897ac82" target="_blank" rel="noopener">Notion › Ops › Comptes Rendus</a>.
+</footer>
+
+<script>
+(function () {
+  "use strict";
+  var BASE = "https://lyophilise.app.n8n.cloud/webhook/";
+  var ENVOI = BASE + "transcription-reunion";
+  var RELIRE = BASE + "transcription-reunion-relire";
+  var VALIDER = BASE + "transcription-reunion-valider";
+  var CATEGORIES = ["Achats", "Compta", "Direction", "Hors Web", "Logistique", "Magasin", "Produits", "Service Client", "Soledis", "Tous", "Web"];
+  var SEGMENT_MS = 60 * 60 * 1000;
+  var CLE = "lyo-comptes-rendus";
+
+  var $ = function (id) { return document.getElementById(id); };
+  var vues = ["vue-connexion", "vue-accueil", "vue-rec", "vue-envoi", "vue-relire"];
+  var vueCourante = "";
+  function montrer(id) {
+    vueCourante = id;
+    vues.forEach(function (v) { $(v).classList.toggle("masque", v !== id); });
+    $("b-deconnexion").classList.toggle("masque", id !== "vue-accueil");
+    window.scrollTo(0, 0);
+  }
+  function message(id, texte, type) {
+    var el = $(id);
+    el.textContent = texte || "";
+    el.className = "etat " + (type || "erreur") + (texte ? "" : " masque");
+  }
+  function maintenant(d) {
+    return d.toLocaleDateString("fr-FR") + " " + d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+  }
+
+  var moi = null;
+  try { moi = JSON.parse(localStorage.getItem(CLE) || "null"); } catch (e) {}
+
+  async function lireListe(email, code) {
+    var r = await fetch(RELIRE + "?email=" + encodeURIComponent(email), { headers: { "x-lyo-code": code } });
+    var j = {}; try { j = await r.json(); } catch (e) {}
+    if (!r.ok || !j.ok) throw new Error(j.erreur || ("HTTP " + r.status));
+    return j;
+  }
+
+  $("b-connexion").addEventListener("click", async function () {
+    var btn = this;
+    var email = $("c-email").value.trim().toLowerCase();
+    var code = $("c-code").value.trim().toLowerCase();
+    if (!/@lyophilise\.(com|fr)$/.test(email)) { message("m-connexion", "Indiquez votre adresse @lyophilise.com."); return; }
+    if (code.length < 8) { message("m-connexion", "Indiquez votre code personnel."); return; }
+    btn.disabled = true;
+    message("m-connexion", "Vérification…", "alerte");
+    try {
+      var j = await lireListe(email, code);
+      moi = { email: email, code: code, nom: j.nom || "" };
+      localStorage.setItem(CLE, JSON.stringify(moi));
+      message("m-connexion", "");
+      aRelire = j.comptes_rendus || [];
+      ouvrirAccueil();
+    } catch (e) {
+      message("m-connexion", "Connexion refusée : " + (e.message || e) + ".");
+    } finally { btn.disabled = false; }
+  });
+  $("b-deconnexion").addEventListener("click", function () {
+    if (!confirm("Se déconnecter sur cet appareil ?")) return;
+    localStorage.removeItem(CLE); moi = null; aRelire = [];
+    $("c-email").value = ""; $("c-code").value = "";
+    montrer("vue-connexion");
+  });
+
+  var aRelire = [], courant = null, minuteur = null;
+
+  function ouvrirAccueil(msg, type) {
+    $("p-titre").value = "Réunion du " + maintenant(new Date());
+    $("p-part").value = "";
+    message("m-prepa", "");
+    message("m-accueil", msg || "", type || "ok");
+    montrer("vue-accueil");
+    afficherListe();
+    chargerARelire();
+  }
+
+  async function chargerARelire() {
+    if (!moi) return;
+    try {
+      var j = await lireListe(moi.email, moi.code);
+      aRelire = j.comptes_rendus || [];
+      afficherListe();
+    } catch (e) {
+      var m = String(e.message || "");
+      if (m.indexOf("Code personnel") >= 0 || m.indexOf("inscrite") >= 0) {
+        localStorage.removeItem(CLE); moi = null; montrer("vue-connexion");
+        message("m-connexion", "Votre accès a changé : reconnectez-vous (" + m + ").");
+      }
+    }
+  }
+
+  function afficherListe() {
+    var zone = $("liste-cr");
+    zone.textContent = "";
+    if (!aRelire.length) {
+      var p = document.createElement("p"); p.className = "vide";
+      p.textContent = "Rien à relire pour l'instant. Après un enregistrement, le compte rendu apparaît ici en quelques minutes.";
+      zone.appendChild(p);
+      return;
+    }
+    aRelire.forEach(function (cr) {
+      var l = document.createElement("div"); l.className = "cr-ligne";
+      var t = document.createElement("div");
+      var b = document.createElement("b"); b.textContent = cr.titre || "Réunion";
+      var sm = document.createElement("small");
+      if (cr.statut === "echec") { sm.className = "echec"; sm.textContent = "Transcription échouée"; }
+      else { sm.textContent = ((cr.contenu && cr.contenu.debut) || "") + (cr.contenu && cr.contenu.test ? " · test" : ""); }
+      t.appendChild(b); t.appendChild(sm);
+      var bt = document.createElement("button");
+      bt.className = cr.statut === "echec" ? "secondaire" : "principal";
+      bt.textContent = cr.statut === "echec" ? "Voir" : "Relire";
+      bt.addEventListener("click", function () { ouvrirRelecture(cr); });
+      l.appendChild(t); l.appendChild(bt); zone.appendChild(l);
+    });
+  }
+  $("b-actualiser").addEventListener("click", chargerARelire);
+  setInterval(function () { if (vueCourante === "vue-accueil" && document.visibilityState === "visible") chargerARelire(); }, 60000);
+  document.addEventListener("visibilitychange", function () {
+    if (document.visibilityState === "visible" && vueCourante === "vue-accueil") chargerARelire();
+  });
+
+  function lignes(t) { return String(t || "").split("\n").map(function (l) { return l.replace(/^[\s\-•]+/, "").trim(); }).filter(Boolean); }
+
+  function ouvrirRelecture(cr) {
+    courant = cr;
+    var c = cr.contenu || {};
+    var echec = cr.statut === "echec";
+    message("m-relire", "");
+    $("rl-infos").textContent = [c.debut, c.duree_min ? c.duree_min + " min" : "", c.test ? "TEST" : ""].filter(Boolean).join(" · ");
+    $("t-relire").textContent = echec ? (cr.titre || "Réunion") : "Relire le compte rendu";
+    $("rl-form").classList.toggle("masque", echec);
+    $("b-valider").classList.toggle("masque", echec);
+    if (echec) {
+      message("m-relire", "La transcription a échoué : " + (c.erreur || "erreur inconnue") + ". Supprimez ce message ; réenregistrez si besoin.", "erreur");
+    } else {
+      $("rl-titre").value = c.titre || cr.titre || "";
+      var cats = $("rl-cats"); cats.textContent = "";
+      CATEGORIES.forEach(function (n) {
+        var lab = document.createElement("label");
+        var i = document.createElement("input"); i.type = "checkbox"; i.value = n; i.checked = (c.categories || []).indexOf(n) >= 0;
+        lab.appendChild(i); lab.appendChild(document.createTextNode(n)); cats.appendChild(lab);
+      });
+      var noms = $("rl-noms"); noms.textContent = "";
+      (c.intervenants || []).forEach(function (it) {
+        var d = document.createElement("div"); d.className = "duo";
+        var sp = document.createElement("span");
+        sp.textContent = "Intervenant " + it.label + (it.nom && it.certitude && it.certitude !== "haute" ? " (à vérifier)" : "");
+        var inp = document.createElement("input"); inp.value = it.nom || ""; inp.dataset.label = it.label;
+        inp.setAttribute("aria-label", "Nom de l'intervenant " + it.label);
+        d.appendChild(sp); d.appendChild(inp); noms.appendChild(d);
+      });
+      $("rl-resume").value = c.resume || "";
+      $("rl-dec").value = (c.decisions || []).join("\n");
+      $("rl-act").value = (c.actions || []).map(function (a) { return [a.qui || "", a.quoi || "", a.echeance || ""].join(" | ").replace(/( \| )+$/, ""); }).join("\n");
+      $("rl-pts").value = (c.points_cles || []).join("\n");
+      $("rl-qs").value = (c.questions_ouvertes || []).join("\n");
+    }
+    montrer("vue-relire");
+  }
+
+  function collecter() {
+    var c = courant.contenu || {};
+    return {
+      titre: $("rl-titre").value.trim() || c.titre || "",
+      categories: Array.prototype.map.call($("rl-cats").querySelectorAll("input:checked"), function (i) { return i.value; }),
+      intervenants: Array.prototype.map.call($("rl-noms").querySelectorAll("input"), function (i) {
+        var it = (c.intervenants || []).filter(function (x) { return x.label === i.dataset.label; })[0] || { label: i.dataset.label };
+        return Object.assign({}, it, { nom: i.value.trim(), certitude: i.value.trim() ? "haute" : "" });
+      }),
+      resume: $("rl-resume").value.trim(),
+      decisions: lignes($("rl-dec").value),
+      actions: lignes($("rl-act").value).map(function (l) {
+        var m = l.split("|").map(function (x) { return x.trim(); });
+        return m.length === 1 ? { qui: "", quoi: m[0], echeance: "" } : { qui: m[0], quoi: m[1] || "", echeance: m[2] || "" };
+      }).filter(function (a) { return a.quoi; }),
+      points_cles: lignes($("rl-pts").value),
+      questions_ouvertes: lignes($("rl-qs").value)
+    };
+  }
+
+  async function decider(action) {
+    var boutons = ["b-valider", "b-plustard", "b-supprimer"];
+    boutons.forEach(function (b) { $(b).disabled = true; });
+    message("m-relire", action === "valider" ? "Envoi dans Notion…" : "Suppression…", "alerte");
+    try {
+      var r = await fetch(VALIDER, {
+        method: "POST",
+        headers: { "x-lyo-code": moi.code, "content-type": "application/json" },
+        body: JSON.stringify({ email: moi.email, reunion_id: courant.reunion_id, action: action, compte_rendu: action === "valider" ? collecter() : {} })
+      });
+      var j = {}; try { j = await r.json(); } catch (e) {}
+      if (!r.ok || !j.ok) throw new Error(j.erreur || ("HTTP " + r.status));
+      var id = courant.reunion_id;
+      aRelire = aRelire.filter(function (x) { return x.reunion_id !== id; });
+      ouvrirAccueil(action === "valider" ? "Compte rendu classé dans Notion." : "Compte rendu supprimé.", "ok");
+      if (action === "valider" && j.url) {
+        var a = document.createElement("a"); a.href = j.url; a.target = "_blank"; a.rel = "noopener"; a.textContent = " Ouvrir la page Notion";
+        $("m-accueil").appendChild(a);
+      }
+    } catch (e) {
+      message("m-relire", "Impossible pour l'instant : " + (e.message || e) + ". Réessayez dans un instant.", "erreur");
+    } finally {
+      boutons.forEach(function (b) { $(b).disabled = false; });
+    }
+  }
+  $("b-valider").addEventListener("click", function () {
+    if (!$("rl-cats").querySelector("input:checked") && !confirm("Aucun service coché. Envoyer quand même dans Notion ?")) return;
+    decider("valider");
+  });
+  $("b-supprimer").addEventListener("click", function () {
+    if (confirm("Supprimer ce compte rendu sans l'envoyer dans Notion ? Il ne pourra pas être récupéré.")) decider("supprimer");
+  });
+  $("b-plustard").addEventListener("click", function () { ouvrirAccueil(); });
+
+  // ---------- enregistrement
+  var flux = [], fluxEnreg = null, enregistreur = null, morceaux = [], segments = [], mime = "";
+  var debut = 0, tic = null, verrou = null, contexte = null, analyseur = null, rotation = null;
+  var session = null, enAttente = [];
+
+  var visioPossible = !!(navigator.mediaDevices && navigator.mediaDevices.getDisplayMedia) && !/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent);
+  if (visioPossible) {
+    $("b-visio").classList.remove("masque");
+    $("aide-visio").classList.remove("masque");
+    $("boutons-rec").classList.add("deux");
+  }
+
+  function choisirFormat() {
+    var formats = ["audio/webm;codecs=opus", "audio/ogg;codecs=opus", "audio/mp4", "audio/webm"];
+    for (var i = 0; i < formats.length; i++) {
+      if (window.MediaRecorder && MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(formats[i])) return formats[i];
+    }
+    return "";
+  }
+  function extension(m) { return m.indexOf("mp4") >= 0 ? "m4a" : m.indexOf("ogg") >= 0 ? "ogg" : "webm"; }
+
+  function nouvelEnregistreur() {
+    morceaux = [];
+    var opts = { audioBitsPerSecond: 24000 };
+    if (mime) opts.mimeType = mime;
+    var rec = new MediaRecorder(fluxEnreg, opts);
+    var parts = morceaux;
+    rec.ondataavailable = function (e) { if (e.data && e.data.size) parts.push(e.data); };
+    rec.onstop = function () {
+      segments.push(new Blob(parts, { type: rec.mimeType || mime || "audio/webm" }));
+      if (session && session.continuer) { nouvelEnregistreur(); enregistreur.start(10000); }
+      else if (session && session.fin) { session.fin(); }
+    };
+    enregistreur = rec;
+  }
+
+  async function garderEcranAllume() {
+    try { if ("wakeLock" in navigator) verrou = await navigator.wakeLock.request("screen"); } catch (e) {}
+  }
+  document.addEventListener("visibilitychange", function () {
+    if (!enregistreur || enregistreur.state !== "recording") return;
+    if (document.visibilityState === "visible") garderEcranAllume();
+    else if (session && session.type === "presentiel") message("m-rec", "Gardez cette page ouverte et l'écran allumé, sinon l'enregistrement peut s'interrompre.", "alerte");
+  });
+
+  function afficherNiveau() {
+    if (!analyseur) return;
+    var data = new Uint8Array(analyseur.fftSize);
+    (function boucle() {
+      if (!analyseur) return;
+      analyseur.getByteTimeDomainData(data);
+      var max = 0;
+      for (var i = 0; i < data.length; i++) { var v = Math.abs(data[i] - 128); if (v > max) max = v; }
+      $("niveau").style.width = Math.min(100, max * 1.6) + "%";
+      requestAnimationFrame(boucle);
+    })();
+  }
+
+  function couperFlux() {
+    flux.forEach(function (f) { f.getTracks().forEach(function (t) { t.stop(); }); });
+    flux = []; fluxEnreg = null;
+  }
+
+  async function demarrer(type) {
+    message("m-prepa", "");
+    if (!navigator.mediaDevices || !window.MediaRecorder) { message("m-prepa", "Ce navigateur ne peut pas enregistrer. Utilisez Chrome, Edge ou Safari à jour."); return; }
+    var micro = null, ecran = null;
+    if (type === "visio") {
+      try {
+        ecran = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false }, systemAudio: "include", selfBrowserSurface: "exclude" });
+      } catch (e) { message("m-prepa", "Partage annulé."); return; }
+      if (!ecran.getAudioTracks().length) {
+        ecran.getTracks().forEach(function (t) { t.stop(); });
+        message("m-prepa", "Le son de la visio n'a pas été partagé. Recommencez en cochant « Partager l'audio de l'onglet » (ou « du système » pour un écran entier).");
+        return;
+      }
+    }
+    try {
+      micro = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: type === "visio", noiseSuppression: true, autoGainControl: true, channelCount: 1 } });
+    } catch (e) {
+      if (ecran) ecran.getTracks().forEach(function (t) { t.stop(); });
+      message("m-prepa", "Accès au micro refusé. Autorisez le micro pour cette page dans les réglages du navigateur, puis réessayez.");
+      return;
+    }
+    flux = [micro].concat(ecran ? [ecran] : []);
+    contexte = new (window.AudioContext || window.webkitAudioContext)();
+    var dest = contexte.createMediaStreamDestination();
+    analyseur = contexte.createAnalyser(); analyseur.fftSize = 512;
+    var srcMicro = contexte.createMediaStreamSource(micro);
+    srcMicro.connect(analyseur);
+    if (ecran) {
+      srcMicro.connect(dest);
+      var src = contexte.createMediaStreamSource(new MediaStream(ecran.getAudioTracks()));
+      src.connect(dest); src.connect(analyseur);
+      ecran.getTracks().forEach(function (t) {
+        t.addEventListener("ended", function () {
+          if (enregistreur && enregistreur.state === "recording") { message("m-rec", "Partage arrêté : fin de l'enregistrement.", "alerte"); arreter(); }
+        });
+      });
+    }
+    fluxEnreg = ecran ? dest.stream : micro;
+    afficherNiveau();
+    mime = choisirFormat();
+    segments = [];
+    session = {
+      type: type,
+      titre: $("p-titre").value.trim() || "Réunion",
+      participants: $("p-part").value.split(",").map(function (s) { return s.trim(); }).filter(Boolean).map(function (n) { return { nom: n, email: "" }; }),
+      debut: new Date(),
+      continuer: true
+    };
+    nouvelEnregistreur();
+    enregistreur.start(10000);
+    rotation = setInterval(function () { if (enregistreur && enregistreur.state === "recording") enregistreur.stop(); }, SEGMENT_MS);
+    debut = Date.now();
+    $("rec-type").textContent = type === "visio" ? "Enregistrement de la visio" : "Enregistrement en cours";
+    $("rec-titre").textContent = session.titre;
+    message("m-rec", type === "visio" ? "Vous pouvez revenir à votre visio : laissez simplement cet onglet ouvert." : "", "alerte");
+    tic = setInterval(function () {
+      var s = Math.floor((Date.now() - debut) / 1000);
+      $("chrono").textContent = Math.floor(s / 3600) + ":" + String(Math.floor(s % 3600 / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0");
+    }, 500);
+    garderEcranAllume();
+    montrer("vue-rec");
+  }
+  $("b-presentiel").addEventListener("click", function () { demarrer("presentiel"); });
+  $("b-visio").addEventListener("click", function () { demarrer("visio"); });
+
+  function arreter() {
+    if (!enregistreur || !session || !session.continuer) return;
+    $("b-arreter").disabled = true;
+    session.continuer = false;
+    session.duree = Math.round((Date.now() - debut) / 1000);
+    session.fin = terminer;
+    clearInterval(rotation); clearInterval(tic);
+    enregistreur.stop();
+  }
+  $("b-arreter").addEventListener("click", arreter);
+
+  function terminer() {
+    couperFlux();
+    enregistreur = null; analyseur = null;
+    try { contexte && contexte.close(); } catch (e) {}
+    try { verrou && verrou.release(); } catch (e) {}
+    $("b-arreter").disabled = false;
+    if (session.duree < 20) {
+      montrer("vue-envoi");
+      $("envoi-titre").textContent = "Enregistrement trop court";
+      message("m-envoi", "Moins de 20 secondes : rien n'a été envoyé.", "alerte");
+      ["b-reessayer", "b-telecharger"].forEach(function (b) { $(b).classList.add("masque"); });
+      $("b-retour").classList.remove("masque");
+      return;
+    }
+    var base = (session.type === "visio" ? "web" : "tel") + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+    enAttente = segments.map(function (b, i) { return { blob: b, partie: segments.length > 1 ? (i + 1) + "/" + segments.length : "", id: base + (segments.length > 1 ? "-" + (i + 1) : "") }; });
+    envoyerTout();
+  }
+
+  async function envoyerUn(item) {
+    var f = new FormData();
+    f.append("audio", item.blob, "reunion." + extension(item.blob.type));
+    f.append("reunion_id", item.id);
+    f.append("organisateur_email", moi.email);
+    f.append("organisateur_nom", moi.nom || moi.email);
+    f.append("titre", session.titre);
+    f.append("participants", JSON.stringify(session.participants));
+    f.append("source", session.type === "visio" ? "pc" : "telephone");
+    f.append("debut", maintenant(session.debut));
+    f.append("duree_s", String(session.duree));
+    f.append("partie", item.partie);
+    f.append("test", "false");
+    var r = await fetch(ENVOI, { method: "POST", headers: { "x-lyo-code": moi.code }, body: f });
+    if (r.status === 400) {
+      var j = {}; try { j = await r.json(); } catch (e) {}
+      throw new Error("refus:" + (j.erreur || "requête refusée"));
+    }
+    if (!r.ok) throw new Error("HTTP " + r.status);
+  }
+
+  async function envoyerTout() {
+    montrer("vue-envoi");
+    $("envoi-titre").textContent = "Envoi en cours…";
+    message("m-envoi", "Ne fermez pas cette page.", "alerte");
+    ["b-reessayer", "b-telecharger", "b-retour"].forEach(function (b) { $(b).classList.add("masque"); });
+    try {
+      while (enAttente.length) { await envoyerUn(enAttente[0]); enAttente.shift(); }
+      $("envoi-titre").textContent = "Envoyé";
+      message("m-envoi", "Le compte rendu apparaîtra dans « Mes comptes rendus à relire » d'ici quelques minutes (environ le quart de la durée de la réunion).", "ok");
+      $("b-retour").classList.remove("masque");
+      clearInterval(minuteur);
+      var n = 0;
+      minuteur = setInterval(function () { n++; chargerARelire(); if (n > 40) clearInterval(minuteur); }, 30000);
+    } catch (e) {
+      var msg = String(e.message || e);
+      $("envoi-titre").textContent = "Envoi impossible";
+      if (msg.indexOf("refus:") === 0) message("m-envoi", "Envoi refusé : " + msg.slice(6) + ".", "erreur");
+      else message("m-envoi", "Pas de connexion ou serveur indisponible. L'enregistrement est gardé tant que cette page reste ouverte.", "erreur");
+      $("b-reessayer").classList.remove("masque");
+      $("b-telecharger").classList.remove("masque");
+    }
+  }
+  $("b-reessayer").addEventListener("click", envoyerTout);
+  $("b-telecharger").addEventListener("click", function () {
+    enAttente.forEach(function (it, i) {
+      var a = document.createElement("a");
+      a.href = URL.createObjectURL(it.blob);
+      a.download = "reunion-" + (i + 1) + "." + extension(it.blob.type);
+      document.body.appendChild(a); a.click(); a.remove();
+    });
+  });
+  $("b-retour").addEventListener("click", function () { ouvrirAccueil(); });
+
+  window.addEventListener("beforeunload", function (e) {
+    if ((enregistreur && enregistreur.state === "recording") || enAttente.length) { e.preventDefault(); e.returnValue = ""; }
+  });
+
+  if (moi && moi.email && moi.code) ouvrirAccueil(); else montrer("vue-connexion");
+})();
+</script>
+</body>
+</html>
