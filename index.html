@@ -127,6 +127,17 @@
       </div>
       <div id="m-prepa" class="etat erreur masque" role="alert"></div>
     </section>
+
+    <section class="carte masque" id="carte-appli" aria-labelledby="t-appli">
+      <h2 id="t-appli">Appli Windows : enregistrement proposé automatiquement</h2>
+      <p class="aide">Sur un PC Windows, l'appli propose d'enregistrer dès qu'une visio commence (Teams, Zoom, Meet…), puis s'arrête et envoie toute seule. Les comptes rendus arrivent ici, comme d'habitude.</p>
+      <ol class="etapes">
+        <li><a href="https://github.com/Lyophilise/comptes-rendus-reunions/releases/latest/download/TranscriptionReunions.exe">Télécharger l'appli</a> (65 Mo) et la placer dans un dossier de votre PC.</li>
+        <li>Au premier lancement, si Windows affiche « Windows a protégé votre ordinateur » : « Informations complémentaires » puis « Exécuter quand même » (outil interne, non signé).</li>
+        <li>Indiquer votre nom, votre e-mail et le même code personnel qu'ici.</li>
+        <li>Pour qu'elle démarre avec Windows : <b>Windows + R</b>, taper <b>shell:startup</b>, et y créer un raccourci vers l'appli.</li>
+      </ol>
+    </section>
   </div>
 
   <section id="vue-rec" class="carte rec masque" aria-live="polite">
@@ -403,6 +414,7 @@
   var session = null, enAttente = [];
 
   var visioPossible = !!(navigator.mediaDevices && navigator.mediaDevices.getDisplayMedia) && !/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent);
+  if (/Windows/i.test(navigator.userAgent) && !/Mobile/i.test(navigator.userAgent)) $("carte-appli").classList.remove("masque");
   if (visioPossible) {
     $("b-visio").classList.remove("masque");
     $("aide-visio").classList.remove("masque");
