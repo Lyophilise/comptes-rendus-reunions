@@ -2,630 +2,1145 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
 <meta name="theme-color" content="#f7f6ee">
-<meta name="robots" content="noindex, nofollow">
 <title>Comptes rendus de réunion</title>
 <style>
   :root {
-    --papier: #f7f6ee; --blanc: #ffffff; --encre: #1c2523; --encre-douce: #5a6663;
-    --vert: #1a4c44; --vert-fonce: #143a34; --vert-pale: #e6efe9; --rouge: #d62331; --filet: #dfe0d2;
-    --alerte: #8a5a00; --alerte-fond: #f7efd9; --erreur: #a3201b; --erreur-fond: #f8e3e1;
+    --bg:#f7f6ee; --surface:#fff; --surface-2:#f0efe4; --texte:#1c2523; --texte-2:#5a6663; --trait:#dfe0d2; --trait-fort:#7a8581;
+    --action:#1a4c44; --action-hover:#143a34; --action-texte:#fff; --accent:#d62331; --selection:#e9ebd0;
+    --erreur:#b01c28; --erreur-fond:#fdecec; --succes:#2e6b45; --succes-fond:#eaf3e9; --alerte:#8a5a00; --alerte-fond:#fdf3dc;
+    --ease:cubic-bezier(.2,.7,.2,1);
   }
-  * { box-sizing: border-box; }
-  html, body { margin: 0; background: var(--papier); color: var(--encre);
-    font-family: "Poppins", "Segoe UI", system-ui, -apple-system, Arial, sans-serif; font-size: 16px; line-height: 1.5; }
-  header { border-top: 4px solid var(--rouge); padding: 18px 20px 6px; max-width: 760px; margin: 0 auto;
-    display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
-  header p { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--encre-douce); }
-  header h1 { margin: 2px 0 0; font-size: 22px; font-weight: 600; }
-  main { padding: 4px 20px 40px; max-width: 760px; margin: 0 auto; }
-  h2 { font-size: 17px; font-weight: 600; margin: 0 0 4px; }
-  .carte { background: var(--blanc); border: 1px solid var(--filet); border-radius: 8px; padding: 18px; margin-top: 14px; }
-  label { display: block; font-size: 14px; font-weight: 600; margin: 12px 0 4px; }
-  input, textarea { width: 100%; font: inherit; padding: 10px 12px; border: 1px solid #b9bcae; border-radius: 6px; background: var(--blanc); color: var(--encre); }
-  textarea { min-height: 64px; resize: vertical; }
-  input:focus-visible, textarea:focus-visible, button:focus-visible { outline: 2px solid var(--vert); outline-offset: 2px; }
-  .aide { font-size: 13px; color: var(--encre-douce); margin: 4px 0 0; font-weight: 400; }
-  button { font: inherit; font-weight: 600; border: 0; border-radius: 6px; padding: 12px 18px; cursor: pointer; }
-  .principal { background: var(--vert); color: #fff; }
-  .principal:hover { background: var(--vert-fonce); }
-  .secondaire { background: var(--blanc); color: var(--vert); border: 1px solid var(--vert); }
-  .lien { background: none; color: var(--vert); text-decoration: underline; padding: 6px 0; font-weight: 500; font-size: 14px; }
-  button:disabled { opacity: .5; cursor: default; }
-  .large { width: 100%; margin-top: 14px; }
-  .boutons { display: grid; grid-template-columns: 1fr; gap: 10px; margin-top: 14px; }
-  @media (min-width: 620px) { .boutons.deux { grid-template-columns: 1fr 1fr; } }
-  .boutons button small { display: block; font-weight: 400; font-size: 12px; opacity: .85; }
-  .rec { text-align: center; }
-  .chrono { font-size: 44px; font-weight: 600; font-variant-numeric: tabular-nums; margin: 6px 0 2px; }
-  .point { display: inline-block; width: 12px; height: 12px; border-radius: 50%; background: var(--rouge); margin-right: 8px; animation: clign 1.4s infinite; }
-  @media (prefers-reduced-motion: reduce) { .point { animation: none; } }
-  @keyframes clign { 50% { opacity: .25; } }
-  .niveau { height: 8px; background: #ecebe0; border-radius: 4px; overflow: hidden; margin: 14px 0 4px; }
-  .niveau span { display: block; height: 100%; width: 0; background: var(--vert); transition: width .1s; }
-  .etat { border-radius: 6px; padding: 10px 12px; margin-top: 14px; font-size: 14px; }
-  .etat.ok { background: var(--vert-pale); color: var(--vert); }
-  .etat.alerte { background: var(--alerte-fond); color: var(--alerte); }
-  .etat.erreur { background: var(--erreur-fond); color: var(--erreur); }
-  .etat a { color: inherit; font-weight: 600; }
-  .masque { display: none !important; }
-  .tete { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
-  .cr-ligne { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0; border-top: 1px solid var(--filet); }
-  .cr-ligne:first-child { border-top: 0; }
-  .cr-ligne b { display: block; font-weight: 600; }
-  .cr-ligne small { color: var(--encre-douce); }
-  .cr-ligne small.echec { color: var(--erreur); }
-  .cr-ligne button { flex: none; padding: 8px 16px; }
-  .vide { color: var(--encre-douce); font-size: 14px; margin: 6px 0 0; }
-  .puces { display: flex; flex-wrap: wrap; gap: 8px; }
-  .puces label { display: inline-flex; align-items: center; gap: 6px; margin: 0; font-weight: 500; font-size: 14px;
-    border: 1px solid #b9bcae; border-radius: 999px; padding: 6px 12px; background: var(--blanc); cursor: pointer; }
-  .puces input { width: auto; margin: 0; accent-color: var(--vert); }
-  .puces label:has(input:checked) { border-color: var(--vert); background: var(--vert-pale); }
-  .duo { display: grid; grid-template-columns: 150px 1fr; gap: 8px; align-items: center; margin-top: 6px; }
-  .duo span { font-size: 14px; }
-  .rangee { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
-  .rangee .principal { flex: 1 1 260px; }
-  .rangee .secondaire { flex: 1 1 120px; }
-  ol.etapes { margin: 8px 0 0; padding-left: 20px; font-size: 14px; }
-  ol.etapes li { margin-bottom: 4px; }
-  footer { font-size: 12px; color: var(--encre-douce); text-align: center; padding: 0 20px 24px; max-width: 760px; margin: 0 auto; }
-  footer a { color: inherit; }
+  * { box-sizing:border-box; }
+  html,body { margin:0; height:100%; background:var(--bg); color:var(--texte); font-family:"Sofia Pro","Poppins","Segoe UI Variable Text","Segoe UI",system-ui,sans-serif; font-size:15px; line-height:1.5; }
+  body { user-select:none; cursor:default; }
+  input,textarea { user-select:text; }
+  .masque { display:none !important; }
+  button { font:inherit; font-weight:600; border:0; border-radius:6px; padding:10px 18px; cursor:pointer; transition:background .16s var(--ease),border-color .16s var(--ease); }
+  button:disabled { opacity:.5; cursor:default; }
+  .principal { background:var(--action); color:var(--action-texte); }
+  .principal:hover:not(:disabled) { background:var(--action-hover); }
+  .secondaire { background:var(--surface); color:var(--action); border:1px solid var(--trait-fort); }
+  .secondaire:hover:not(:disabled) { border-color:var(--action); background:var(--bg); }
+  .discret { background:none; color:var(--action); padding:8px 10px; font-weight:500; }
+  .discret:hover { background:var(--surface-2); }
+  :focus-visible { outline:2px solid var(--action); outline-offset:2px; }
+  h1 { font-size:24px; font-weight:600; margin:0; line-height:1.25; }
+  h2 { font-size:17px; font-weight:600; margin:0; }
+  p { margin:0; }
+  .aide { font-size:13px; color:var(--texte-2); }
+  label.champ { display:block; font-size:13px; font-weight:600; margin:16px 0 5px; }
+  label.champ span { font-weight:400; color:var(--texte-2); }
+  input[type=text],input[type=email],textarea { width:100%; font:inherit; padding:9px 12px; border:1px solid var(--trait-fort); border-radius:6px; background:var(--surface); color:var(--texte); }
+  textarea { resize:vertical; min-height:58px; display:block; }
+  .carte { background:var(--surface); border:1px solid var(--trait); border-radius:10px; padding:22px; }
+  .msg { border-radius:6px; padding:10px 12px; margin-top:14px; font-size:14px; }
+  .msg.ok { background:var(--succes-fond); color:var(--succes); } .msg.alerte { background:var(--alerte-fond); color:var(--alerte); } .msg.erreur { background:var(--erreur-fond); color:var(--erreur); }
+  .msg button { padding:0; background:none; color:inherit; text-decoration:underline; }
+
+  /* --- fenêtre principale */
+  #grande { min-height:100%; border-top:4px solid var(--accent); display:flex; flex-direction:column; }
+  header { display:flex; align-items:center; gap:18px; padding:16px 28px 8px; }
+  header svg.logo { width:120px; height:auto; flex:none; }
+  header .pousse { flex:1; }
+  main { width:100%; max-width:1020px; margin:0 auto; padding:12px 28px 36px; flex:1; }
+  .choix { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:18px; }
+  .choix button { display:flex; gap:14px; align-items:center; text-align:left; padding:18px; border-radius:10px; font-size:16px; line-height:1.3; }
+  .choix button svg { width:30px; height:30px; flex:none; }
+  .choix small { display:block; font-weight:400; font-size:13px; margin-top:2px; opacity:.88; }
+  .duo { display:grid; grid-template-columns:1fr 1fr; gap:0 16px; }
+  .tete { display:flex; align-items:center; justify-content:space-between; margin:28px 0 8px; }
+  .liste { background:var(--surface); border:1px solid var(--trait); border-radius:10px; overflow:hidden; }
+  .ligne { display:flex; align-items:center; gap:14px; padding:13px 18px; border-top:1px solid var(--trait); }
+  .ligne:first-child { border-top:0; }
+  .ligne > div { flex:1; min-width:0; }
+  .ligne b { display:block; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .ligne button { padding:7px 16px; }
+  .vide { padding:24px 18px; color:var(--texte-2); font-size:14px; text-align:center; }
+  .tourne { width:18px; height:18px; border:2px solid var(--trait); border-top-color:var(--action); border-radius:50%; animation:tour 1s linear infinite; flex:none; }
+  @keyframes tour { to { transform:rotate(360deg); } }
+
+  .etroit { max-width:460px; margin:24px auto 0; }
+  .rec .haut { text-align:center; }
+  .chrono { font-size:60px; font-weight:600; font-variant-numeric:tabular-nums; line-height:1.15; margin:4px 0 10px; }
+  .point { display:inline-block; width:11px; height:11px; border-radius:50%; background:var(--erreur); margin-right:8px; animation:clign 1.5s infinite; }
+  @keyframes clign { 50% { opacity:.25; } }
+  .barres { display:flex; gap:4px; align-items:center; justify-content:center; height:44px; margin-bottom:6px; }
+  .barres i { width:5px; height:4px; border-radius:3px; background:var(--action); transition:height .16s linear; }
+  .large { width:100%; margin-top:20px; padding:13px; }
+
+  .puces { display:flex; flex-wrap:wrap; gap:8px; }
+  .puces label { display:inline-flex; align-items:center; gap:6px; font-size:14px; border:1px solid var(--trait-fort); border-radius:999px; padding:5px 12px; background:var(--surface); cursor:pointer; }
+  .puces input { margin:0; accent-color:var(--action); }
+  .puces label:has(input:checked) { border-color:var(--action); background:var(--selection); }
+  .barre-bas { position:sticky; bottom:0; background:var(--bg); border-top:1px solid var(--trait); margin:22px -28px -36px; padding:14px 28px; display:flex; gap:10px; }
+  .barre-bas .pousse { flex:1; }
+  .coche { display:flex; gap:10px; align-items:flex-start; margin-top:16px; cursor:pointer; }
+  .coche input { margin:4px 0 0; accent-color:var(--action); width:16px; height:16px; flex:none; }
+  dialog { border:1px solid var(--trait); border-radius:10px; padding:24px; max-width:420px; background:var(--surface); color:var(--texte); box-shadow:0 8px 24px rgba(15,28,26,.16); }
+  dialog::backdrop { background:rgba(15,28,26,.35); }
+  dialog .fin { display:flex; justify-content:flex-end; gap:10px; margin-top:20px; }
+  footer { text-align:center; font-size:12px; color:var(--texte-2); padding:0 28px 14px; }
+
+  /* --- personnes en un clic */
+  .gens { display:flex; flex-wrap:wrap; gap:7px; align-items:center; }
+  .pers { display:inline-flex; align-items:center; gap:6px; font-size:14px; font-weight:500; line-height:1.3; border:1px solid var(--trait-fort); border-radius:999px; padding:5px 13px; background:var(--surface); color:var(--texte); }
+  .pers:hover:not(:disabled) { border-color:var(--action); background:var(--bg); }
+  .pers.pris { background:var(--action); border-color:var(--action); color:var(--action-texte); }
+  .pers.pris:hover { background:var(--action-hover); }
+  .gens input[type=text] { width:190px; padding:5px 12px; border-radius:999px; font-size:14px; }
+
+  /* --- enregistrement et texte en direct */
+  .rec { display:grid; grid-template-columns:minmax(280px,340px) 1fr; gap:18px; align-items:stretch; margin-top:8px; }
+  .rec .haut { text-align:center; }
+  .direct { display:flex; flex-direction:column; height:calc(100vh - 170px); min-height:420px; padding:0; overflow:hidden; }
+  .direct .entete { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:14px 20px; border-bottom:1px solid var(--trait); }
+  .flux { flex:1; overflow-y:auto; padding:14px 20px 20px; font-size:16px; line-height:1.55; user-select:text; }
+  .flux p { display:grid; grid-template-columns:62px 1fr; gap:10px; margin:0 0 9px; }
+  .flux time { font-size:12.5px; color:var(--texte-2); font-variant-numeric:tabular-nums; padding-top:3px; }
+  .flux b { font-weight:600; } .flux .encours { color:var(--texte-2); }
+  #r-notes { min-height:110px; }
+
+  /* --- relecture */
+  .bloc { background:var(--surface); border:1px solid var(--trait); border-radius:10px; padding:18px 22px; margin-top:14px; }
+  .bloc > h2 { margin-bottom:4px; }
+  .question { border-top:1px solid var(--trait); padding:14px 0 4px; margin-top:12px; }
+  .question p.q { font-weight:600; }
+  .question p.cite { font-size:14px; color:var(--texte-2); margin:4px 0 10px; user-select:text; }
+  mark { background:#f6e3a8; color:inherit; border-radius:3px; padding:0 2px; }
+  .locuteur { display:grid; grid-template-columns:150px 1fr; gap:6px 16px; border-top:1px solid var(--trait); padding:12px 0 6px; margin-top:10px; }
+  .locuteur .extrait { font-size:14px; color:var(--texte-2); margin-bottom:8px; user-select:text; }
+  .onglets { display:flex; gap:4px; border-bottom:1px solid var(--trait); margin-top:26px; }
+  .onglets button { background:none; border-radius:0; border-bottom:3px solid transparent; padding:9px 14px; color:var(--texte-2); }
+  .onglets button[aria-selected=true] { color:var(--texte); border-bottom-color:var(--accent); }
+  .doc { background:var(--surface); border:1px solid var(--trait); border-top:0; border-radius:0 0 10px 10px; padding:26px 34px 34px; font-size:16px; line-height:1.6; }
+  .doc h2 { font-size:18px; margin:30px 0 8px; color:var(--action); }
+  .doc h3 { font-size:16.5px; font-weight:600; margin:18px 0 4px; }
+  .doc .bref { background:var(--selection); border-radius:8px; padding:14px 18px; font-size:17px; }
+  .doc [contenteditable] { user-select:text; cursor:text; border-radius:4px; outline:0; white-space:pre-wrap; min-height:1.5em; }
+  .doc [contenteditable]:hover { background:var(--surface-2); } .doc .bref[contenteditable]:hover { background:var(--selection); }
+  .doc [contenteditable]:focus { box-shadow:0 0 0 2px var(--action); background:var(--surface); }
+  .doc [contenteditable]:empty::before { content:attr(data-vide); color:var(--texte-2); }
+  .puce { display:grid; grid-template-columns:14px 1fr 30px; gap:6px; margin:3px 0; align-items:start; }
+  .puce::before { content:"•"; color:var(--action); font-weight:700; text-align:center; }
+  .oter { background:none; padding:2px 7px; color:var(--texte-2); font-weight:400; font-size:17px; line-height:1.3; opacity:0; }
+  .puce:hover .oter,.act:hover .oter,.sujet:hover .oter,.oter:focus-visible { opacity:1; } .oter:hover { color:var(--erreur); background:var(--erreur-fond); }
+  .act { display:grid; grid-template-columns:170px 1fr 170px 96px 30px; gap:10px; align-items:start; border-top:1px solid var(--trait); padding:8px 0; font-size:15px; }
+  .act.tetes { border:0; font-size:12.5px; color:var(--texte-2); padding:0; }
+  .act .qui { font-weight:600; }
+  .prio { padding:2px 9px; font-size:12.5px; font-weight:500; background:none; color:var(--texte-2); border:1px solid var(--trait-fort); border-radius:999px; }
+  .prio.haute { background:var(--erreur-fond); color:var(--erreur); border-color:var(--erreur); font-weight:600; }
+  .sujet { display:grid; grid-template-columns:1fr 30px; }
+  .ajout { background:none; color:var(--action); padding:4px 8px; font-weight:500; font-size:14px; margin-top:4px; } .ajout:hover { background:var(--surface-2); }
+  .rep { display:inline-block; font-size:12px; font-variant-numeric:tabular-nums; color:var(--action); background:var(--surface-2); border-radius:4px; padding:0 5px; cursor:pointer; user-select:none; line-height:1.5; vertical-align:1px; }
+  .rep:hover { background:var(--action); color:var(--action-texte); }
+  .replique { display:grid; grid-template-columns:78px 1fr; gap:12px; padding:7px 8px; border-radius:6px; user-select:text; }
+  .replique.vise { background:var(--selection); }
+  .replique b { font-weight:600; }
+  .ecouter { background:none; border:1px solid var(--trait-fort); border-radius:999px; padding:2px 10px; font-size:12.5px; font-weight:500; color:var(--action); font-variant-numeric:tabular-nums; }
+  .ecouter:hover:not(:disabled) { border-color:var(--action); background:var(--bg); } .ecouter.joue { background:var(--action); color:var(--action-texte); }
+  .ecouter:disabled { border-color:transparent; opacity:1; color:var(--texte-2); }
+  #corriger { position:absolute; z-index:5; padding:6px 12px; font-size:13px; box-shadow:0 4px 14px rgba(15,28,26,.2); }
+  .mot { display:flex; align-items:center; gap:12px; padding:9px 18px; border-top:1px solid var(--trait); } .mot:first-child { border-top:0; } .mot > div { flex:1; }
+  @media (max-width:900px) { .rec { grid-template-columns:1fr; } .direct { height:420px; } .act { grid-template-columns:1fr 1fr 30px; } .act .quoi { grid-column:1/-1; order:-1; } .act.tetes { display:none; } }
+
+  select,input[type=date] { font:inherit; color:var(--texte); background:var(--surface); border:1px solid var(--trait-fort); border-radius:6px; padding:9px 12px; }
+  .duo select { width:100%; }
+  .act input[type=date] { font-size:13px; padding:2px 6px; margin-top:4px; width:100%; border-color:var(--trait); color:var(--texte-2); }
+  .suivi { display:grid; grid-template-columns:1fr 150px; gap:4px 14px; border-top:1px solid var(--trait); padding:9px 0; align-items:start; }
+  .suivi select { padding:5px 8px; font-size:14px; }
+  .retard { color:var(--erreur); font-weight:600; }
+  .reponse { white-space:pre-wrap; user-select:text; font-size:16px; line-height:1.6; }
+  .filtres { display:flex; gap:8px; flex-wrap:wrap; margin:16px 0 12px; }
+  @media (max-width:640px) {
+    header { padding:12px 16px 4px; gap:4px; flex-wrap:wrap; } header svg.logo { width:92px; } header .pousse { flex:0 0 100%; height:0; } header .discret { flex:1 1 auto; padding:10px 4px; font-size:15px; }
+    main { padding:10px 16px 30px; } .choix,.duo,.locuteur { grid-template-columns:1fr; } .doc { padding:18px 16px 24px; } .bloc { padding:16px; }
+    .barre-bas { margin:22px -16px -30px; padding:12px 16px; flex-wrap:wrap; } .barre-bas .principal { flex:1 1 100%; order:-1; }
+    .onglets { overflow-x:auto; } .onglets button { white-space:nowrap; padding:9px 10px; } .oter { opacity:1; } .replique { grid-template-columns:1fr; gap:2px; } .suivi { grid-template-columns:1fr; }
+    .ligne { flex-wrap:wrap; } input[type=text],input[type=email],textarea,select { font-size:16px; } .chrono { font-size:48px; }
+  }
+
+  /* --- petite fenêtre flottante */
+  #petite { height:100vh; border:1px solid var(--trait-fort); border-top:4px solid var(--accent); padding:14px 18px; display:flex; flex-direction:column; justify-content:center; background:var(--bg); }
+  #petite .fin { display:flex; gap:10px; justify-content:flex-end; margin-top:14px; }
+  #petite button { padding:8px 16px; }
+  #petite b { font-size:16px; font-weight:600; display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  #petite .aide { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  #p-rec { display:flex; align-items:center; gap:12px; }
+  #p-rec span.temps { font-variant-numeric:tabular-nums; font-weight:600; font-size:17px; }
+  #pr-voix { flex:1; min-width:0; text-align:center; line-height:1.1; }
+  #pr-voix .barres { display:flex; height:20px; margin:0; gap:3px; } #pr-voix .barres i { width:4px; }
+  #pr-voix .aide { display:block; font-size:12px; }
+  .barres i { opacity:.35; } .barres.parle i { opacity:1; }
+  @media (prefers-reduced-motion:reduce) { *,*::before { animation-duration:0s !important; transition:none !important; } }
+  .g-appli { display:none !important; }
 </style>
 </head>
 <body>
-<header>
-  <div>
-    <p>Lyophilise &amp; Co · outil interne</p>
-    <h1>Comptes rendus de réunion</h1>
+
+<div id="petite" class="masque">
+  <div id="p-prop" class="masque">
+    <b id="pp-titre"></b><p class="aide" id="pp-aide"></p>
+    <p class="aide">Pensez à prévenir les participants.</p>
+    <div class="fin"><button class="secondaire" data-api="refuser">Pas cette fois</button><button class="principal" data-api="accepter">Enregistrer</button></div>
   </div>
-  <button class="lien masque" id="b-deconnexion">Se déconnecter</button>
-</header>
-<main>
-
-  <section id="vue-connexion" class="carte masque" aria-labelledby="t-connexion">
-    <h2 id="t-connexion">Connexion</h2>
-    <p class="aide">À faire une seule fois sur chaque appareil (ordinateur, téléphone).</p>
-    <label for="c-email">E-mail professionnel</label>
-    <input id="c-email" type="email" inputmode="email" autocomplete="email" placeholder="prenom@lyophilise.com">
-    <label for="c-code">Code personnel</label>
-    <input id="c-code" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="xxxx-xxxx-xxxx">
-    <p class="aide">Donné par le référent outils. Il ne sert qu'à vous : ne le partagez pas.</p>
-    <button class="principal large" id="b-connexion">Se connecter</button>
-    <div id="m-connexion" class="etat erreur masque" role="alert"></div>
-  </section>
-
-  <div id="vue-accueil" class="masque">
-    <section class="carte" aria-labelledby="t-mes">
-      <div class="tete">
-        <h2 id="t-mes">Mes comptes rendus à relire</h2>
-        <button class="lien" id="b-actualiser">Actualiser</button>
-      </div>
-      <div id="liste-cr"></div>
-      <div id="m-accueil" class="etat masque" role="status"></div>
-    </section>
-
-    <section class="carte" aria-labelledby="t-nouveau">
-      <h2 id="t-nouveau">Enregistrer une réunion</h2>
-      <label for="p-titre">Titre</label>
-      <input id="p-titre">
-      <label for="p-part">Participants <span class="aide">(facultatif, séparés par des virgules)</span></label>
-      <input id="p-part" placeholder="Julie Martin, Thomas Leroy…">
-      <p class="aide">Aide à mettre un nom sur chaque voix.</p>
-      <div class="etat alerte">Prévenez les participants que la réunion est enregistrée.</div>
-      <div class="boutons" id="boutons-rec">
-        <button class="principal" id="b-presentiel">Réunion en présentiel<small>avec le micro de cet appareil</small></button>
-        <button class="secondaire masque" id="b-visio">Visio sur cet ordinateur<small>Teams, Meet, Zoom… micro + son de la visio</small></button>
-      </div>
-      <div id="aide-visio" class="aide masque">
-        <ol class="etapes">
-          <li>Cliquez sur « Visio sur cet ordinateur ».</li>
-          <li>Visio dans le navigateur (Meet, Teams web) : choisissez l'<b>onglet</b> de la visio et cochez <b>« Partager l'audio de l'onglet »</b>.</li>
-          <li>Visio dans une application (Teams, Zoom) : choisissez <b>« Écran entier »</b> et cochez <b>« Partager l'audio du système »</b> (Chrome ou Edge sur Windows).</li>
-        </ol>
-      </div>
-      <div id="m-prepa" class="etat erreur masque" role="alert"></div>
-    </section>
-
-    <section class="carte masque" id="carte-appli" aria-labelledby="t-appli">
-      <h2 id="t-appli">Appli Windows : enregistrement proposé automatiquement</h2>
-      <p class="aide">Sur un PC Windows, l'appli propose d'enregistrer dès qu'une visio commence (Teams, Zoom, Meet…), puis s'arrête et envoie toute seule. Les comptes rendus arrivent ici, comme d'habitude.</p>
-      <ol class="etapes">
-        <li><a href="https://github.com/Lyophilise/comptes-rendus-reunions/releases/latest/download/TranscriptionReunions.exe">Télécharger l'appli</a> (65 Mo) et la placer dans un dossier de votre PC.</li>
-        <li>Au premier lancement, si Windows affiche « Windows a protégé votre ordinateur » : « Informations complémentaires » puis « Exécuter quand même » (outil interne, non signé).</li>
-        <li>Indiquer votre nom, votre e-mail et le même code personnel qu'ici.</li>
-        <li>Pour qu'elle démarre avec Windows : <b>Windows + R</b>, taper <b>shell:startup</b>, et y créer un raccourci vers l'appli.</li>
-      </ol>
-    </section>
+  <div id="p-rec" class="masque">
+    <span class="point" style="margin:0"></span><span class="temps" id="pr-temps">0:00:00</span>
+    <span id="pr-voix"><span class="barres" id="pr-barres" aria-hidden="true"></span><span id="pr-texte" class="aide"></span></span>
+    <button class="discret" data-api="ouvrir">Ouvrir</button><button class="principal" data-api="arreter">Arrêter</button>
   </div>
+  <div id="p-pret" class="masque">
+    <b id="pt-titre"></b><p class="aide" id="pt-aide"></p>
+    <div class="fin"><button class="secondaire" data-api="plus_tard">Plus tard</button><button class="principal" data-api="relire_pret">Relire</button></div>
+  </div>
+</div>
 
-  <section id="vue-rec" class="carte rec masque" aria-live="polite">
-    <p style="margin:0;font-weight:600;"><span class="point" aria-hidden="true"></span><span id="rec-type">Enregistrement en cours</span></p>
-    <div class="chrono" id="chrono">0:00:00</div>
-    <p class="aide" id="rec-titre"></p>
-    <div class="niveau" aria-hidden="true"><span id="niveau"></span></div>
-    <p class="aide">Niveau du son</p>
-    <button class="principal large" id="b-arreter">Arrêter et envoyer</button>
-    <div id="m-rec" class="etat alerte masque"></div>
-  </section>
+<div id="grande" class="masque">
+  <header>
+    <svg class="logo" role="img" aria-label="Lyophilise &amp; Co" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 685.71 409.03" width="685.71" height="409.03">
+<path fill="#d62331" d="M61.29 281.28C61.04 282.27 60.92 283.33 60.92 284.46L60.92 285.69C60.92 287.56 61.04 288.91 61.29 289.72C61.29 295.07 61.27 299.19 61.24 302.1C61.03 303.02 43.55 303.48 8.82 303.48C7.22 303.48 4.58 303.44 0.9 303.37C0.33 302.31 0.05 300.56 0.05 298.11L0.16 294.66L0.16 282.6L0.21 272.51L0.21 262.53L0.27 246.43C0.27 243.46 0.23 240.66 0.16 238.04L0.16 237.46L0 229.81C0 225.31 0.37 222.39 1.11 221.05C1.82 221.08 2.8 221.1 4.04 221.1L6.58 221.1L15.51 220.99C25.67 220.99 31.27 221.63 32.29 222.9L31.87 241.44L31.71 257L31.66 257.64L31.44 279.74L33.57 280.96C39.98 280.57 46.18 280.37 52.18 280.37C58.18 280.37 61.22 280.67 61.29 281.28"/>
+<path fill="#d62331" d="M128.93 224.28L130.63 224.23C130.97 224.4 131.23 224.83 131.4 225.51L129.86 228.55L129.86 228.5L126.52 234.92C121.48 244.24 118.23 250.46 116.75 253.58L115.01 256.92C113.12 260.55 109.92 266.96 105.39 276.14C105.32 277.3 105.29 279.05 105.29 281.38L105.29 302.61C105.12 303.16 104.78 303.43 104.26 303.43L74.81 303.63C74.06 302.68 73.68 301.58 73.68 300.35L73.79 293.92L73.79 292.43L73.84 290.89L73.89 287.14C73.89 279.98 72.06 272.3 68.39 264.11C67.6 262.4 66.45 259.98 64.95 256.86L57.29 241.55C57.08 241.17 56.53 240.13 55.64 238.41C54.75 236.7 53.77 234.85 52.71 232.86L52.71 232.91C49.97 228.73 48.6 225.96 48.6 224.59C48.6 224.42 49.15 224.33 50.25 224.33L63.45 224.33C70.75 224.33 76.25 224.38 79.95 224.49C81.05 224.69 83.91 232.93 88.54 249.21L90.85 257.38C94.34 248.06 98.03 237.13 101.9 224.59C101.93 224.32 104.47 224.18 109.51 224.18L116.08 224.18C117.66 224.18 118.98 224.21 120.04 224.28L128.93 224.28"/>
+<path fill="#d62331" d="M158.28 261.31C158.28 261.34 158.26 261.43 158.23 261.57L158.23 261.73C158.08 263.22 158.01 264.88 158.01 266.72C158.01 268.56 158.16 270.51 158.46 272.56C158.76 274.62 159.26 276.67 159.95 278.73C160.64 280.78 161.71 282.44 163.16 283.72C164.72 285.06 166.47 285.74 168.4 285.74C170.33 285.74 171.96 285.46 173.28 284.92C174.61 284.36 175.73 283.66 176.63 282.81C177.53 281.97 178.32 280.81 178.99 279.36C180.69 275.51 181.54 269.52 181.54 261.41C181.54 253.16 180.59 247.38 178.7 244.07C176.81 240.76 173.95 239.1 170.12 239.1C168.21 239.1 166.54 239.56 165.1 240.48C163.67 241.4 162.59 242.36 161.86 243.35C161.14 244.34 160.39 246.45 159.63 249.67C158.87 252.9 158.49 255.87 158.49 258.6L158.28 261.31M127.74 261.73L127.84 260.56C128.27 256.14 128.83 252.21 129.54 248.8C130.25 245.38 131.4 242.18 133 239.21C136.78 232.66 142.07 227.69 148.85 224.31C155.63 220.93 162.94 219.24 170.79 219.24C178.63 219.24 185.76 220.81 192.17 223.97C195.99 225.84 198.98 228.21 201.14 231.08C205.28 236.25 208.01 241.01 209.32 245.37C210.63 249.72 211.28 254.75 211.28 260.46C211.28 273.13 208.67 282.8 203.42 289.45L200.98 292.69C197.69 296.52 193.03 299.47 187.01 301.54C180.99 303.61 175.03 304.68 169.11 304.75C158.99 304.75 150.68 302.63 144.2 298.38C133.23 291.26 127.74 279.05 127.74 261.73"/>
+<path fill="#d62331" d="M265.67 245.6C264.29 241.99 260.65 240.07 254.75 239.83C253.89 239.8 252.71 239.78 251.2 239.78C250.79 239.78 250.53 244.84 250.42 254.97L250.32 258.83L250.48 261.92C254.7 261.85 258.42 260.96 261.62 259.25C264.83 257.53 266.44 254.4 266.44 249.87C266.44 247.95 266.18 246.53 265.67 245.6M220.61 267.69L220.71 246.53L220.71 225.05C220.78 225.02 221.11 225 221.69 225L223.6 225C224.32 225 224.87 224.97 225.24 224.9L231.63 224.64C233.28 224.57 234.55 224.54 235.44 224.54L243.63 224.54L258.77 224.18C260.83 224.18 263.09 224.26 265.56 224.43L265.92 224.43C267.09 224.37 267.83 224.33 268.14 224.33C275 224.33 280.87 226.51 285.75 230.87C288.12 232.96 289.99 235.66 291.36 238.96C292.73 242.25 293.42 245.66 293.42 249.18C293.42 252.7 293.06 255.69 292.34 258.16C291.62 260.63 290.69 262.73 289.56 264.45C285.03 271.38 276.26 275.43 263.25 276.6L252.12 277.06C251.78 285.3 251.61 291.7 251.61 296.27L251.66 297.86L251.66 302.03C251.52 302.51 251.26 302.84 250.89 303.01L221.49 303.48C220.9 301.83 220.61 299.19 220.61 295.55L220.61 267.69"/>
+<path fill="#d62331" d="M377.79 282.82L377.85 289.14C377.89 291.79 378 295.99 378.17 301.72C377.69 302.4 373.76 302.81 366.4 302.94C359.04 303.07 352.45 303.07 346.64 302.96C346.57 302.89 346.22 302.46 345.61 301.65L345.46 293.15L345.28 276.85C345.25 275.26 345.06 274.32 344.7 274.05C344.34 273.77 343.26 273.65 341.45 273.68L340.71 273.69C337.35 273.75 334.69 273.95 332.75 274.31L332.88 281.74L333.13 302.3C332.61 302.87 328.17 303.23 319.82 303.38L317.27 303.42C310.05 303.55 304.79 303.53 301.49 303.38C300.82 303.18 300.44 300.67 300.35 295.86L300.47 284.11L300.17 236.52L300.12 233.97C300.15 233.44 300.13 231.59 300.08 228.42C300.02 225.25 300.18 223.24 300.56 222.39L300.82 222.38C303.16 222.41 304.88 222.41 305.98 222.39L311.92 222.29L318.35 222.07L320.37 222.04C326.38 221.93 329.9 222.56 330.92 223.93C331.43 224.63 331.69 225.7 331.72 227.15L331.67 233.79L331.72 236.29L331.58 246.81C331.6 247.59 331.67 248.61 331.8 249.89L335.09 249.83L336.42 249.86L340.66 249.78C342.22 249.76 343.81 249.61 345.44 249.33L345.22 236.74L345.2 232.81L345.14 229.15L345.07 228.3L345.02 225.59C344.99 223.5 345.06 222.23 345.25 221.76C345.43 221.3 345.94 221.06 346.75 221.05L347.81 221.08L351.26 221.02L362.73 220.5C371.87 220.34 376.44 220.99 376.47 222.44L376.53 226.21L376.61 227.48L376.6 230.25L376.75 238.48L377.61 272.36C377.62 272.92 377.59 273.67 377.54 274.59L377.58 277.14C377.6 278.27 377.67 279.76 377.77 281.6L377.79 282.82"/>
+<path fill="#d62331" d="M388.25 296.25C388.25 289.3 388.44 284.48 388.82 281.78C388.82 266.91 389.02 251.91 389.43 236.8C389.33 234.64 389.27 232.47 389.27 230.28L389.27 228.59C389.14 227.53 389.07 226.59 389.07 225.77C389.07 224.95 389.16 224.42 389.33 224.18C396.64 224.62 403.06 224.85 408.56 224.85C414.07 224.85 417.84 224.74 419.9 224.54C419.97 224.64 420.02 224.93 420.05 225.41L419.69 225.41L419.69 243.98L420.05 285.73C420.05 286.04 420.1 286.3 420.21 286.5L420.21 286.6C420.31 286.81 420.36 287.03 420.36 287.27L420.77 302.19C420.6 302.57 420.29 302.86 419.85 303.07L418.1 303.07L389.38 303.53C389.04 303.36 388.59 303.1 388.04 302.76L388.1 301.89L388.25 296.25"/>
+<path fill="#d62331" d="M494.05 281.79C493.79 282.78 493.64 283.84 493.62 284.97L493.6 286.19C493.57 288.07 493.67 289.42 493.9 290.23C493.81 295.58 493.72 299.71 493.64 302.61C493.41 303.52 475.93 303.68 441.19 303.07C439.6 303.05 436.97 302.96 433.29 302.83C432.74 301.76 432.48 300 432.53 297.56L432.69 294.11L432.9 282.05L433.13 271.96L433.31 261.98L433.64 245.89C433.69 242.92 433.71 240.12 433.68 237.5L433.69 236.91L433.67 229.26C433.74 224.76 434.17 221.85 434.94 220.52C435.64 220.57 436.61 220.6 437.85 220.62L440.4 220.67L449.33 220.72C459.49 220.89 465.07 221.63 466.08 222.92L465.33 241.45L464.9 257L464.83 257.64L464.23 279.73L466.34 280.99C472.75 280.71 478.96 280.62 484.96 280.73C490.96 280.83 493.99 281.19 494.05 281.79"/>
+<path fill="#d62331" d="M499.59 295.99C499.59 288.8 499.78 283.81 500.17 281.01C500.17 265.61 500.38 250.08 500.81 234.43C500.7 232.2 500.65 229.95 500.65 227.68L500.65 225.93C500.51 224.84 500.44 223.86 500.44 223.01C500.44 222.16 500.53 221.61 500.7 221.36C508.28 221.82 514.92 222.05 520.62 222.05C526.32 222.05 530.23 221.95 532.36 221.74C532.43 221.84 532.48 222.14 532.52 222.64L532.15 222.64L532.15 241.87L532.52 285.1C532.52 285.42 532.57 285.68 532.68 285.9L532.68 286C532.78 286.22 532.84 286.45 532.84 286.69L533.26 302.15C533.08 302.54 532.77 302.84 532.3 303.05L530.5 303.05L500.76 303.53C500.4 303.35 499.94 303.09 499.38 302.73L499.43 301.83L499.59 295.99"/>
+<path fill="#d62331" d="M544.7 281.87L571.07 280.96C571.74 280.95 572.3 281.51 572.77 282.63C573.24 283.75 573.7 284.64 574.14 285.3C575.2 286.88 576.91 287.65 579.29 287.6C581.67 287.56 583.58 286.97 585.02 285.83C586.47 284.69 587.17 283.24 587.14 281.48C587.11 279.72 586.64 278.52 585.73 277.89C584.82 277.26 583.83 276.64 582.76 276.05C581.68 275.45 580.1 275 578.02 274.71C575.94 274.41 574.8 274.23 574.59 274.17L574.69 274.17L571.84 273.47C570 273.17 568.47 272.83 567.23 272.45C559.25 270.47 553.46 267.89 549.86 264.73C546.27 261.56 544.42 257.26 544.33 251.8C544.26 247.85 544.93 244.28 546.33 241.09C547.74 237.91 549.61 235.3 551.93 233.26C558.65 227.4 568 224.36 580.01 224.15C589.55 223.98 597.07 225.58 602.58 228.94L602.53 228.94C606.07 231.41 608.5 233.85 609.85 236.27C611.18 238.69 612.05 241.69 612.44 245.28L611.17 246.6C602.44 247.08 594.69 247.39 587.94 247.5C585.92 247.54 584.69 246.96 584.27 245.77C584.1 245.27 583.91 244.78 583.7 244.28C583.21 243.09 581.71 242.52 579.18 242.57L578.98 242.57C577.02 242.61 575.35 243.09 573.97 244.03C572.59 244.97 571.9 245.87 571.9 246.74C571.89 247.6 572.09 248.31 572.48 248.87C572.87 249.43 573.29 249.87 573.73 250.19C574.16 250.52 574.84 250.85 575.74 251.18C576.64 251.51 577.32 251.74 577.77 251.84C578.22 251.95 578.93 252.13 579.9 252.38L581.65 252.8C582.35 252.99 584.4 253.45 587.79 254.19C591.17 254.93 594 255.64 596.28 256.33L596.28 256.28C603.4 258.55 608.28 261.45 610.92 264.98C613.56 268.51 614.92 272.65 615 277.4C615.22 290.07 607.8 298.41 592.74 302.43C588.38 303.61 583.7 304.47 578.72 305.02C572.61 305.13 566.54 304.34 560.53 302.65C554.51 300.95 550.45 298.1 548.36 294.08C546.96 292.14 546.01 290.35 545.52 288.72C545.03 287.08 544.6 284.79 544.25 281.83C544.35 281.86 544.5 281.88 544.7 281.87"/>
+<path fill="#d62331" d="M624.18 235.38L624.16 221.41C624.19 221.41 624.32 221.46 624.53 221.57C651.44 221.58 671.72 221.69 685.34 221.89C685.49 221.96 685.59 222.07 685.66 222.21L685.4 237.19C685.37 238.64 685.32 239.83 685.23 240.75C685.04 241.31 683.99 241.57 682.08 241.54L681.71 241.53C673.14 241.38 664.22 241.09 654.95 240.64C654.95 240.96 654.89 241.53 654.79 242.34C654.69 243.15 654.61 243.74 654.57 244.09L654.27 246.1C654.07 247.44 653.91 249.78 653.78 253.1L670.25 253.02C673.08 253 675.14 253 676.41 253.02L677.26 253.04C679.42 253.08 680.84 253.16 681.5 253.3C682.18 253.43 682.51 253.8 682.5 254.4L682.44 254.83L682.41 256.1L682.44 269.75L682.39 269.81L682.39 269.75C671.61 270.1 663.01 270.21 656.56 270.1L654.07 270.06L653.84 282.91L682.7 282.51C684.29 282.53 685.29 282.78 685.71 283.25C685.66 284.17 685.62 285.48 685.59 287.18L685.71 301.63C685.69 302.52 685.29 303.02 684.51 303.15L666.88 302.68C663.41 302.62 656.51 302.63 646.17 302.69L637.45 302.76C631.29 302.86 626.72 302.89 623.75 302.83L623.59 302.72L623.64 302.73C623.29 302.37 622.96 302.02 622.65 301.7L622.68 299.84L623.99 243.08L624.18 235.38"/>
+<path fill="#d62331" d="M242.28 352.96L242.23 352.91C242.7 353.18 243.18 353.3 243.68 353.29C244.17 353.27 244.61 353.17 245 352.97C248.9 349.78 251.31 347.07 252.23 344.84C252.65 343.75 252.84 342.47 252.79 340.98C252.73 339.49 252.08 338.16 250.83 337C248.74 335.05 246.14 334.13 243.04 334.23C239.93 334.34 237.47 335.18 235.64 336.76C233.81 338.33 232.94 340.39 233.03 342.95C233.51 346.41 236.59 349.75 242.28 352.96M256.87 389.43C255.31 388.28 254.08 387.22 253.19 386.25C252.31 385.29 251.75 384.71 251.53 384.5L243.23 377.12C242.77 377.14 242.42 376.93 242.17 376.49C241.92 376.06 241.19 375.28 239.96 374.17C238.73 373.06 237.65 372.5 236.73 372.5C234.84 373.49 233.15 375.16 231.65 377.52C230.16 379.88 229.45 382.16 229.52 384.34C229.6 386.52 230.37 388.42 231.85 390.04C234.62 392.96 238.17 394.35 242.49 394.19C246.82 394.05 251.62 392.46 256.87 389.43M283.06 361.29L291.59 361.2L291.69 361.2C294.03 361.12 295.68 361.03 296.64 360.92C296.93 361.09 297.19 361.42 297.42 361.91L297.22 363.78C297 367.84 296.05 371.92 294.37 376.03C292.68 380.13 290.32 383.82 287.27 387.09L298.02 397.48C299.05 398.51 299.92 399.46 300.62 400.32L301.73 401.29C302.97 402.42 303.64 403.25 303.73 403.78C303.75 404.35 302.69 404.67 300.57 404.74L298.06 404.78L284.28 405.26C280.24 405.4 276.44 405.46 272.88 405.44C271.69 404.84 270.62 404.1 269.66 403.21L267.53 401.53L264.76 403.06C257.26 406.16 250.99 407.96 245.92 408.46L241.19 408.79C234.17 409.03 227.82 408.22 222.14 406.36C216.46 404.5 212.02 401.83 208.81 398.36C205.59 394.88 203.91 390.94 203.76 386.54C203.4 376.11 210.22 368.04 224.23 362.33C220.34 360.01 217.11 357.18 214.52 353.83C211.94 350.47 210.59 347.32 210.49 344.38C210.3 338.88 211.95 334.38 215.46 330.88C217.58 328.75 220.98 326.84 225.65 325.15C230.31 323.46 235.46 322.51 241.1 322.32C253.02 321.9 262 323.64 268.03 327.55C272.61 330.56 275 334.82 275.19 340.36C275.33 344.4 274.11 348.16 271.51 351.62C268.92 355.09 264.99 358.87 259.73 362.96C261.68 364.77 263.18 366.09 264.24 366.9L264.24 366.85L270.18 372.13C272.03 369.44 273 367.21 273.06 365.45C273.12 363.69 273.5 362.62 274.2 362.24C275.11 361.78 278.06 361.46 283.06 361.29"/>
+<path fill="#d62331" d="M316.16 361.39C317.15 353.32 318.67 347.25 320.74 343.21C324.67 335.39 330.43 329.9 338.01 326.73C344.77 323.9 352.09 322.56 359.97 322.69C373.18 322.92 382.75 326.71 388.69 334.06C392.27 338.42 394.29 343.8 394.75 350.2L395.14 355.21C394.53 355.77 390.71 355.99 383.68 355.86L375.21 355.61L374.52 355.6L369.89 355.41L368.61 355.44L367.55 355.42C366.55 355.4 365.83 353.94 365.36 351.02C364.9 348.1 364.15 346.16 363.12 345.2C362.09 344.24 360.88 343.75 359.5 343.72C358.11 343.7 356.89 343.93 355.84 344.4C354.78 344.88 353.91 345.46 353.23 346.14C352.54 346.82 351.95 347.8 351.47 349.07C350.58 351.25 350.02 353.58 349.8 356.04C349.58 358.51 349.44 361.27 349.39 364.32L349.37 365.6L349.06 370.97C348.89 380.77 351.57 385.82 357.11 386.13C358.53 386.15 359.52 385.92 360.1 385.43C361.65 384.11 363.03 381.42 364.24 377.36C364.5 376.51 364.81 375.82 365.18 375.3L367.2 375.33L369.65 375.43L378.27 375.58L380.88 375.57L385.94 375.71L389.03 375.77L392.17 375.87L394.3 375.91C394.73 375.95 395.02 376.33 395.18 377.05L394.99 378.8C394.6 382.98 393.56 386.76 391.87 390.14C388.74 396.34 383.91 400.9 377.38 403.82C370.85 406.74 363.72 408.13 355.98 408C342.46 407.76 332.37 403.59 325.73 395.48C319.09 387.38 315.9 376.02 316.16 361.39"/>
+<path fill="#d62331" d="M428.82 364.06C428.82 364.09 428.8 364.18 428.77 364.32L428.77 364.48C428.63 365.97 428.56 367.64 428.56 369.49C428.56 371.33 428.71 373.29 429.01 375.34C429.31 377.4 429.81 379.46 430.5 381.52C431.19 383.58 432.27 385.25 433.72 386.53C435.28 387.88 437.03 388.55 438.97 388.55C440.9 388.55 442.53 388.28 443.86 387.73C445.2 387.18 446.31 386.47 447.22 385.62C448.12 384.77 448.91 383.62 449.59 382.16C451.3 378.29 452.15 372.29 452.15 364.16C452.15 355.89 451.2 350.1 449.3 346.78C447.4 343.46 444.53 341.8 440.7 341.8C438.78 341.8 437.1 342.26 435.67 343.18C434.23 344.1 433.14 345.07 432.42 346.06C431.69 347.05 430.94 349.16 430.18 352.4C429.42 355.63 429.04 358.61 429.04 361.34L428.82 364.06M398.21 364.48L398.31 363.31C398.74 358.87 399.3 354.94 400.01 351.52C400.72 348.09 401.88 344.88 403.47 341.9C407.28 335.34 412.57 330.36 419.37 326.97C426.17 323.58 433.5 321.88 441.36 321.88C449.22 321.88 456.37 323.46 462.8 326.62C466.63 328.5 469.63 330.88 471.8 333.76C475.95 338.94 478.68 343.71 479.99 348.08C481.31 352.45 481.97 357.49 481.97 363.2C481.97 375.91 479.34 385.6 474.08 392.28L471.64 395.52C468.33 399.36 463.67 402.31 457.63 404.39C451.59 406.47 445.61 407.54 439.68 407.61C429.53 407.61 421.21 405.48 414.71 401.22C403.71 394.09 398.21 381.84 398.21 364.48"/>
+<path fill="#d62331" d="M438.91 50.52C436.33 47.84 432.59 47 428.9 46.57C425.29 46.16 421.45 46.1 418.09 47.46C414.67 48.84 411.99 51.45 409.17 53.83C406.38 56.2 403.5 58.52 401.05 61.23C398.68 63.87 396.66 66.86 394.34 69.6C392.04 72.32 389.84 75.14 387.55 77.9C385.27 80.65 382.18 82.73 379.88 85.47C377.57 88.21 375.55 91.18 373.18 93.85C370.8 96.53 368.15 98.94 365.67 101.49C363.16 104.07 361.17 107.14 358.53 109.52C355.85 111.92 352.82 113.87 349.96 116C347.1 118.13 343.94 119.76 340.84 121.56C337.77 123.34 334.97 125.7 331.63 127.09C328.72 128.31 325.55 128.76 322.54 129.63C319.52 130.5 316.55 131.54 313.46 132.12C310.38 132.69 307.23 132.75 304.09 133.1C300.98 133.45 297.86 133.68 294.72 133.86C291.59 134.04 288.46 133.95 285.31 134.02C282.17 134.09 279.04 134.87 275.91 134.9C272.63 134.92 269.41 134.29 266.22 134.04C262.97 133.79 259.78 133.42 256.62 132.83C253.43 132.25 250.18 131.92 247.09 130.96C244.02 130 240.88 129.05 237.9 127.68C235.02 126.35 232.41 124.35 229.6 122.59C226.04 120.35 222.32 118.24 219.15 115.46C215.99 112.69 213.32 109.35 210.62 106.11C208.8 103.93 206.7 100.36 204.09 97.77C201.43 95.12 198.16 93.32 194.44 94.98C190.88 96.56 189.52 100.78 189.41 104.67C189.3 108.56 189.74 112.52 191.36 116.05C192.75 119.06 194.93 121.64 196.6 124.44C198.29 127.28 199.55 130.4 201.51 133.02C203.49 135.65 205.68 138.16 207.9 140.56C210.13 142.98 212.77 145.01 215.23 147.19C217.67 149.37 220.08 151.65 222.72 153.6C225.35 155.55 227.95 157.64 230.75 159.36C233.55 161.08 236.66 162.28 239.6 163.77C242.52 165.25 245.54 166.56 248.58 167.82C251.61 169.08 254.57 170.58 257.69 171.61C260.81 172.64 264.08 173.22 267.26 174.04C270.39 174.83 273.61 175.22 276.78 175.89C279.94 176.55 283.03 177.6 286.21 178.18C289.65 178.81 293.17 179.08 296.64 179.65C300.11 180.21 303.63 180.32 307.11 180.8C310.59 181.29 314.02 182.11 317.51 182.5C321 182.89 324.49 183.24 327.99 183.52C331.5 183.8 334.99 184.16 338.5 184.31C342.01 184.46 345.52 185.09 349.03 185.1C352.54 185.11 356.06 184.65 359.57 184.51C363.08 184.37 366.55 183.73 370.05 183.41C373.55 183.1 377.03 182.71 380.5 182.21C383.98 181.71 387.5 181.52 390.95 180.83C394.38 180.13 397.86 179.51 401.25 178.59C404.64 177.67 407.75 175.86 411.07 174.71C414.39 173.58 418.01 173.21 421.25 171.85C424.49 170.49 427.69 168.97 430.82 167.39C433.95 165.79 437.08 164.12 440.08 162.31C443.08 160.48 445.75 158.11 448.59 156.06C451.44 154 454.08 151.7 456.74 149.41C459.4 147.12 461.68 144.48 464.12 141.96C466.57 139.44 469.77 137.58 471.96 134.84C474.15 132.1 475.56 128.77 477.47 125.81C479.24 123.06 480.64 120.12 481.95 117.13C483.28 114.11 484.62 111.16 485.02 107.89C485.41 104.69 485.47 101.35 484.45 98.31C483.45 95.29 481.34 92.69 479.28 90.21C477.23 87.74 474.69 85.85 471.91 84.3C467.68 81.93 462.99 80.75 458.38 79.23C453.78 77.7 449.05 75.49 446.01 71.71C443.37 68.44 443.63 64.57 443.16 60.97C442.68 57.31 441.87 53.58 438.91 50.52"/>
+<path fill="#d62331" d="M496.73 29.2C496.82 32.61 495.95 35.85 495.21 39.16C494.47 42.45 493.5 45.63 492.26 48.81C491.02 51.96 490.51 55.46 489.08 58.52C487.61 61.64 485.29 64.32 483.92 67.34C482.3 70.99 481.04 74.89 480.3 78.84C479.11 77.92 477.63 77.23 476.31 76.48C472.31 74.24 468.29 72.45 464.6 71.3C463.5 71 462.33 70.87 461.28 70.52C458.64 69.64 454.98 68.24 453.13 65.96C452.21 64.77 452.37 63.08 451.97 60.13C451.67 57.89 450.54 55.1 449.61 52.38C452.78 52.68 456.36 53.3 459.43 52.6C463.52 51.7 467.59 49.76 470.95 47.29C474.32 44.8 477.37 41.45 479.3 37.73C481.24 34.04 481.82 29.57 481.79 25.39C481.77 21.21 480.56 17.07 478.47 13.44C476.67 10.32 474.47 6.83 476.1 3.58C477.5 0.85 481.03 0 483.75 1.36C486.52 2.73 488.59 5.31 490.13 7.95C491.99 11.17 493.66 14.64 494.91 18.15C496.17 21.68 496.62 25.45 496.73 29.2"/>
+</svg>
+    <div class="pousse"></div>
+    <button class="discret masque" id="b-actions">Actions</button>
+    <button class="discret masque" id="b-demander">Retrouver</button>
+    <button class="discret masque" id="b-memoire">Mémoire</button>
+    <button class="discret masque" id="b-reglages">Réglages</button>
+  </header>
+  <main>
+    <section id="v-connexion" class="carte etroit masque">
+      <h1>Bienvenue</h1>
+      <p class="aide" style="margin-top:6px">À faire une seule fois sur cet appareil.</p>
+      <label class="champ" for="c-email">E-mail professionnel</label>
+      <input type="email" id="c-email" placeholder="prenom@lyophilise.com">
+      <label class="champ" for="c-code">Code personnel</label>
+      <input type="text" id="c-code" placeholder="xxxx-xxxx-xxxx" spellcheck="false" autocomplete="off">
+      <p class="aide" style="margin-top:6px">Donné par le référent outils, le même que dans l'appli Windows.</p>
+      <button class="principal large" id="b-connexion">Se connecter</button>
+      <div id="m-connexion" class="msg masque" role="alert"></div>
+    </section>
 
-  <section id="vue-envoi" class="carte masque" aria-live="polite">
-    <h2 id="envoi-titre">Envoi en cours…</h2>
-    <div id="m-envoi" class="etat"></div>
-    <button class="secondaire large masque" id="b-reessayer">Réessayer l'envoi</button>
-    <button class="secondaire large masque" id="b-telecharger">Garder le fichier sur cet appareil</button>
-    <button class="principal large masque" id="b-retour">Retour à mes comptes rendus</button>
-  </section>
+    <section id="v-accueil" class="masque">
+      <h1 id="bonjour">Enregistrer une réunion</h1>
+      <div class="choix">
+        <button class="principal" id="b-presentiel">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 19c.4-3.4 2.8-5.2 6-5.2s5.600 1.800 6 5.200"/><path d="M15.500 5.200a3.200 3.200 0 0 1 0 5.600M17.500 14.300c2 .7 3.300 2.300 3.500 4.700"/></svg>
+          <span>En présentiel<small>Tout le monde est dans la pièce : micro de cet appareil</small></span></button>
+        <button class="secondaire" id="b-visio">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.500" y="6" width="13" height="12" rx="2.500"/><path d="m15.500 10.500 6-3v9l-6-3"/></svg>
+          <span>En visio<small>Teams, Meet, Zoom : partagez l'onglet ou l'écran en cochant l'audio</small></span></button>
+      </div>
+      <button class="discret" id="b-importer" style="margin:8px 0 0 -10px">Importer un enregistrement existant (dictaphone, téléphone, vidéo)</button>
+      <label class="champ" for="a-titre">Titre</label><input type="text" id="a-titre">
+      <div class="duo">
+        <div><label class="champ" for="a-genre">Type de réunion</label><select id="a-genre"></select></div>
+        <div><label class="champ" for="a-serie">Suite d'une réunion ? <span>Reprend les actions en cours</span></label><select id="a-serie"></select></div>
+      </div>
+      <p class="aide masque" id="a-entretien" style="margin-top:8px">Entretien : ses actions n'iront pas dans le tableau de l'équipe et vous seul pourrez l'interroger. La page Notion, elle, reste visible de ceux qui ont accès aux comptes rendus.</p>
+      <button class="secondaire masque" id="b-preparer" style="margin-top:12px">Préparer cette réunion</button>
+      <label class="champ">Qui participe ? <span>Un clic par personne. Facultatif, mais cela aide à reconnaître les voix.</span></label>
+      <div class="gens" id="a-gens"></div>
+      <p class="aide" style="margin-top:12px">Prévenez les participants que la réunion est enregistrée.</p>
+      <div id="m-accueil" class="msg masque" role="status"></div>
+      <div class="tete"><h2>À relire</h2><button class="discret" id="b-actualiser">Actualiser</button></div>
+      <div class="liste" id="liste"></div>
+    </section>
 
-  <section id="vue-relire" class="carte masque" aria-labelledby="t-relire">
-    <p class="aide" id="rl-infos" style="margin:0;"></p>
-    <h2 id="t-relire" style="margin-top:2px;">Relire le compte rendu</h2>
-    <div id="rl-form">
-      <label for="rl-titre">Titre</label>
-      <input id="rl-titre">
-      <label>Services concernés</label>
-      <div class="puces" id="rl-cats"></div>
-      <label>Qui parle ?</label>
-      <p class="aide" style="margin-top:0;">Noms proposés d'après la conversation : corrigez si besoin.</p>
-      <div id="rl-noms"></div>
-      <label for="rl-resume">Résumé</label>
-      <textarea id="rl-resume" rows="7"></textarea>
-      <label for="rl-dec">Décisions <span class="aide">(une par ligne)</span></label>
-      <textarea id="rl-dec" rows="3"></textarea>
-      <label for="rl-act">Actions <span class="aide">(une par ligne : Qui | Quoi | Échéance)</span></label>
-      <textarea id="rl-act" rows="4"></textarea>
-      <label for="rl-pts">Points clés <span class="aide">(un par ligne)</span></label>
-      <textarea id="rl-pts" rows="4"></textarea>
-      <label for="rl-qs">Questions ouvertes <span class="aide">(une par ligne)</span></label>
-      <textarea id="rl-qs" rows="3"></textarea>
-    </div>
-    <div class="rangee">
-      <button class="principal" id="b-valider">Valider et envoyer dans Notion</button>
-      <button class="secondaire" id="b-plustard">Plus tard</button>
-      <button class="secondaire" id="b-supprimer">Supprimer</button>
-    </div>
-    <div id="m-relire" class="etat erreur masque" role="alert"></div>
-  </section>
-</main>
-<footer>
-  L'audio est supprimé après transcription. Vos comptes rendus ne sont visibles que par vous jusqu'à ce que vous les validiez ;
-  ils sont alors classés dans <a href="https://app.notion.com/p/27a2a4234a0b80c883a7d4c53897ac82" target="_blank" rel="noopener">Notion › Ops › Comptes Rendus</a>.
-</footer>
+    <section id="v-rec" class="rec masque">
+      <div class="carte">
+        <div class="haut">
+          <p><span class="point"></span><span id="r-type"></span></p>
+          <div class="chrono" id="r-temps">0:00:00</div>
+          <div class="barres" id="barres" aria-hidden="true"></div>
+          <p class="aide" id="r-voix"></p>
+          <p id="r-son" style="font-size:14px;color:var(--alerte)"></p>
+        </div>
+        <button class="principal large" id="b-arreter" style="margin-top:12px">Arrêter et envoyer</button>
+        <label class="champ" for="r-titre">Titre</label><input type="text" id="r-titre">
+        <label class="champ">Participants</label><div class="gens" id="r-gens"></div>
+        <label class="champ" for="r-notes">Vos notes <span>(facultatif)</span></label>
+        <textarea id="r-notes" placeholder="Ce qui compte pour vous : un chiffre, une idée… Le compte rendu en tiendra compte."></textarea>
+        <p class="aide" style="margin-top:10px">Gardez cette page ouverte et l'écran allumé jusqu'à la fin.</p>
+      </div>
+      <div class="carte direct">
+        <div class="entete"><h2>En direct</h2><span class="aide" id="r-direct"></span></div>
+        <div class="flux" id="r-flux" aria-live="off"></div>
+      </div>
+    </section>
 
+    <section id="v-texte" class="masque">
+      <button class="discret" data-retour style="margin-left:-10px">← Retour</button>
+      <h1 id="t-titre"></h1><p class="aide">Texte capté en direct. La version définitive, avec le nom de chacun, arrive avec le compte rendu.</p>
+      <div class="bloc flux" id="t-flux"></div>
+    </section>
+
+    <section id="v-relire" class="masque">
+      <button class="discret" data-retour style="margin-left:-10px">← Retour</button>
+      <h1 id="l-tete"></h1><p class="aide" id="l-infos"></p>
+      <div id="m-relire" class="msg masque" role="status"></div>
+      <div id="l-form">
+        <div class="bloc masque" id="l-questions"><h2></h2><p class="aide">Vos réponses corrigent tout le compte rendu et sont retenues pour les prochaines réunions, pour toute l'équipe.</p><div></div></div>
+        <div class="bloc" id="l-voix"><h2>Qui parle ?</h2><p class="aide">Cliquez sur le bon nom : il est remplacé partout.</p><div></div></div>
+        <div class="onglets" role="tablist">
+          <button role="tab" data-onglet="doc">Compte rendu</button><button role="tab" data-onglet="mots">Ce qui s'est dit</button><button role="tab" data-onglet="message">Message aux participants</button>
+        </div>
+        <div class="doc" id="o-doc"></div>
+        <div class="doc masque" id="o-mots"><input type="text" id="l-cherche" placeholder="Chercher un mot dans la conversation" aria-label="Chercher un mot dans la conversation"><p class="aide" style="margin:8px 0 12px">Un mot mal compris ? Sélectionnez-le avec la souris pour le corriger partout.</p><div id="l-lignes"></div></div>
+        <div class="doc masque" id="o-message"></div>
+      </div>
+      <div class="barre-bas"><button class="secondaire" id="b-supprimer">Supprimer</button><div class="pousse"></div><button class="secondaire" id="b-copier">Copier</button><button class="principal" id="b-valider">Valider et envoyer dans Notion</button></div>
+    </section>
+
+    <section id="v-actions" class="masque">
+      <button class="discret" data-retour style="margin-left:-10px">← Retour</button>
+      <h1>Actions des réunions</h1>
+      <p class="aide">Remplies à chaque compte rendu validé. Le même tableau existe dans Notion : Ops, « Actions de réunion ».</p>
+      <div class="filtres" id="k-filtres"></div>
+      <div id="m-actions" class="msg masque" role="status"></div>
+      <div class="liste" id="k-liste"></div>
+    </section>
+
+    <section id="v-demander" class="masque">
+      <button class="discret" data-retour style="margin-left:-10px">← Retour</button>
+      <h1>Retrouver dans les réunions passées</h1>
+      <p class="aide" id="q-aide"></p>
+      <div style="display:flex;gap:10px;margin-top:18px"><input type="text" id="q-texte" placeholder="Qu'a-t-on décidé sur les remises Opac ?" aria-label="Votre question"><button class="principal" id="q-envoi" style="flex:none">Demander</button></div>
+      <div id="m-demander" class="msg masque" role="status"></div>
+      <div class="bloc masque" id="q-bloc"><div class="reponse" id="q-reponse"></div><div class="gens" id="q-sources" style="margin-top:14px"></div></div>
+      <div class="tete"><h2>Réunions validées</h2></div><div class="liste" id="q-liste"></div>
+    </section>
+
+    <section id="v-fiche" class="masque">
+      <button class="discret" data-retour style="margin-left:-10px">← Retour</button>
+      <h1>Préparer la réunion</h1><p class="aide" id="f-titre"></p>
+      <div id="m-fiche" class="msg masque" role="status"></div>
+      <div class="bloc reponse masque" id="f-texte"></div>
+      <button class="secondaire masque" id="f-copier" style="margin-top:14px">Copier</button>
+    </section>
+
+    <section id="v-memoire" class="masque">
+      <button class="discret" data-retour style="margin-left:-10px">← Retour</button>
+      <h1>Mémoire de l'équipe</h1>
+      <p class="aide">Noms, marques et mots du métier que l'outil sait écrire. Il s'enrichit à chaque réponse que vous donnez en relisant.</p>
+      <div style="display:flex;gap:10px;margin:18px 0 0"><input type="text" id="x-mot" placeholder="Chercher ou ajouter un mot, une marque, un nom"><button class="secondaire" id="x-pers" style="flex:none">Ajouter une personne</button><button class="principal" id="x-ajout" style="flex:none">Ajouter un mot</button></div>
+      <div id="m-memoire" class="msg masque" role="status"></div>
+      <div class="liste" id="x-liste" style="margin-top:14px"></div>
+    </section>
+
+    <section id="v-reglages" class="carte etroit masque">
+      <h1>Réglages</h1>
+      <p class="aide" id="g-compte" style="margin-top:6px"></p>
+      <label class="coche g-appli"><input type="checkbox" id="g-auto"><span>Proposer d'enregistrer quand une visio démarre</span></label>
+      <label class="coche g-appli"><input type="checkbox" id="g-demarrage"><span>Lancer l'appli au démarrage de Windows<br><span class="aide">Conseillé, sinon elle ne peut rien proposer.</span></span></label>
+      <label class="coche"><input type="checkbox" id="g-direct"><span>Afficher le texte en direct<br><span class="aide">Environ 0,30 $ par heure de réunion.</span></span></label>
+      <label class="coche g-appli"><input type="checkbox" id="g-son"><span>Garder le son sur ce PC jusqu'à la validation<br><span class="aide">Pour réécouter un passage. Effacé à la validation, ou au bout de 7 jours.</span></span></label>
+      <div id="m-reglages" class="msg masque"></div>
+      <button class="principal large" id="b-fermer-reglages">Terminé</button>
+      <div style="display:flex;justify-content:space-between;margin-top:14px"><button class="discret" id="b-deconnexion">Changer de compte</button><button class="discret g-appli" id="b-quitter">Quitter l'appli</button></div>
+    </section>
+  </main>
+  <footer>Le son est effacé des serveurs après transcription. Un compte rendu n'est visible que par vous avant sa validation. · Version <span id="version"></span></footer>
+</div>
+
+<dialog id="dlg"><h2 id="d-titre"></h2><p id="d-texte" style="margin-top:8px"></p><input type="text" id="d-champ" style="margin-top:14px"><label class="coche" id="d-memo"><input type="checkbox" checked><span>Retenir pour les prochaines réunions</span></label><div class="fin"><button class="secondaire" id="d-non">Annuler</button><button class="principal" id="d-oui"></button></div></dialog>
+<button id="corriger" class="principal masque">Corriger partout</button>
+
+<script>
+/* Page web : mêmes écrans que l'appli Windows (interface.html), avec le navigateur à la place de Python.
+   Chaque fonction de window.pywebview.api porte le même nom que dans la classe Pont de l'appli. */
+(function () {
+  "use strict";
+  var BASE = "https://lyophilise.app.n8n.cloud/webhook/", DIRECT = "wss://streaming.eu.assemblyai.com/v3/ws";
+  var CLE = "lyo-comptes-rendus", PREFS = "lyo-cr-reglages", BROUILLON = "lyo-cr-brouillon-";
+  var DEBIT = 14000, TAILLE_MAX = 14 * 1024 * 1024;   // 14 kbit/s : 2 h tiennent dans un envoi (limite n8n : 16 Mo)
+  function lire(k, d) { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } }
+  function ecrire(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  var moi = lire(CLE, null), prefs = lire(PREFS, {});
+  var A = { rev: 0, message: null, aRelire: [], memoire: [], collegues: [], suivi: { actions: [], reunions: [], charge: false }, enCours: [], attente: [], rec: null, direct: null, vus: null };
+  function dire(t, type, url) { A.message = { n: Date.now() + Math.random(), texte: t, type: type || "ok", url: url || "" }; }
+  function deux(n) { return String(n).padStart(2, "0"); }
+  function date(d) { return deux(d.getDate()) + "/" + deux(d.getMonth() + 1) + "/" + d.getFullYear() + " " + deux(d.getHours()) + ":" + deux(d.getMinutes()); }
+  async function appel(chemin, options, compte) {
+    var o = options || {}, c = compte || moi || {}; o.headers = Object.assign({ "x-lyo-code": c.code || "" }, o.headers);
+    var r; try { r = await fetch(BASE + chemin, o); } catch (e) { return { ok: false, coupure: true, erreur: "pas de connexion au serveur" }; }
+    var j = {}; try { j = await r.json(); } catch (e) {}
+    if (r.ok && j.ok !== false) return Object.assign({ ok: true }, j);
+    return { ok: false, coupure: r.status >= 500, erreur: j.erreur || "HTTP " + r.status };
+  }
+  function poster(chemin, corps) { return appel(chemin, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(Object.assign({ email: moi.email }, corps)) }); }
+  function suivre(corps) { return poster("transcription-reunion-suivi-v2", corps); }
+  function lireCompte(c) { return appel("transcription-reunion-espace-v2?email=" + encodeURIComponent(c.email), {}, c); }
+  function recevoir(r) { A.memoire = r.memoire || []; A.collegues = r.collegues || []; A.aRelire = r.comptes_rendus || []; A.rev++; }
+
+  async function verifier() {
+    if (!moi) return { ok: false, erreur: "Non connecté." };
+    var r = await lireCompte(moi);
+    if (!r.ok) { if (/Code personnel|inscrite/.test(r.erreur)) { localStorage.removeItem(CLE); moi = null; } return { ok: false, erreur: "Liste indisponible : " + r.erreur }; }
+    recevoir(r);
+    var ids = A.aRelire.map(function (c) { return c.reunion_id; });
+    A.enCours = A.enCours.filter(function (s) { return !(s.ids.length && s.ids.every(function (i) { return ids.indexOf(i) >= 0; })) && Date.now() < s.fin; });
+    var neufs = A.vus ? A.aRelire.filter(function (c) { return A.vus.indexOf(c.reunion_id) < 0; }) : [];
+    if (neufs.length) dire("Compte rendu prêt : " + (neufs[0].titre || "Réunion") + ".");
+    A.vus = ids; return { ok: true };
+  }
+  var prochaine = 0, pas = 6000;
+  function attendre(s, duree) { s.etape = duree < 300 ? "Transcription en cours, moins d'une minute en général…" : "Transcription en cours, quelques minutes…"; s.fin = Date.now() + 1800000 + duree * 1000; pas = 6000; prochaine = Date.now() + 25000 + duree * 30; }
+  setInterval(function () { if (moi && A.enCours.some(function (s) { return s.ids.length; }) && Date.now() > prochaine) { prochaine = Date.now() + pas; pas = Math.min(60000, pas * 1.6); verifier(); } }, 1000);
+  document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible" && moi && !A.rec) verifier(); if (document.visibilityState === "visible" && A.rec) veille(); });
+
+  /* ---------- envoi */
+  function extension(m) { return /mp4|m4a|aac/.test(m) ? "m4a" : /ogg/.test(m) ? "ogg" : /mpeg|mp3/.test(m) ? "mp3" : /wav/.test(m) ? "wav" : "webm"; }
+  async function envoyer(x) {
+    var f = new FormData(); f.append("audio", x.blob, x.nom || "reunion." + extension(x.blob.type));
+    Object.keys(x.champs).forEach(function (k) { f.append(k, x.champs[k]); });
+    f.append("organisateur_email", moi.email); f.append("organisateur_nom", moi.nom || moi.email); f.append("test", "false");
+    return appel("transcription-reunion-v2", { method: "POST", body: f });
+  }
+  var envoiEnCours = false;
+  async function vider() {
+    if (envoiEnCours) return; envoiEnCours = true;
+    try {
+      while (A.attente.length) {
+        var x = A.attente[0], r = await envoyer(x);
+        if (!r.ok) { x.suivi.etape = ""; A.enCours = A.enCours.filter(function (s) { return s !== x.suivi; }); dire(r.coupure ? "Envoi impossible pour l'instant. Gardez cette page ouverte, nouvel essai automatique dans une minute." : "Envoi refusé : " + r.erreur + ".", r.coupure ? "alerte" : "erreur"); break; }
+        A.attente.shift(); x.suivi.ids.push(x.champs.reunion_id); if (A.enCours.indexOf(x.suivi) < 0) A.enCours.unshift(x.suivi);
+        attendre(x.suivi, Number(x.champs.duree_s)); A.rev++;
+      }
+    } finally { envoiEnCours = false; A.rev++; }
+  }
+  setInterval(function () { if (A.attente.length && moi) vider(); }, 60000);
+  function deposer(blobs, s, duree, type, nomFichier) {
+    var base = (type === "visio" ? "web" : "tel") + Date.now().toString(36) + Math.random().toString(36).slice(2, 7), n = blobs.length;
+    var suivi = { titre: s.titre, etape: "Envoi en cours…", ids: [], fin: Infinity, texte: !!A.direct }, serie = s.serie || (n > 1 ? base : "");
+    if (!/^Réunion du /.test(s.titre)) { var l = prefs.series || {}; l[s.titre.toLowerCase()] = serie || base; prefs.series = l; ecrire(PREFS, prefs); }
+    A.enCours.unshift(suivi);
+    blobs.forEach(function (b, i) {
+      A.attente.push({ blob: b, nom: nomFichier, suivi: suivi, champs: { reunion_id: base + (n > 1 ? "-" + (i + 1) : ""), titre: s.titre, participants: JSON.stringify(s.participants.map(function (p) { return { nom: p, email: "" }; })), source: type === "visio" ? "pc" : "telephone", debut: date(s.debut), duree_s: String(Math.round(duree)), notes: s.notes || "", serie: serie, type_reunion: s.genre || "", partie: n > 1 ? (i + 1) + "/" + n : "" } });
+    });
+    A.rev++; vider();
+  }
+
+  /* ---------- enregistrement */
+  var verrou = null;
+  async function veille() { try { if ("wakeLock" in navigator) verrou = await navigator.wakeLock.request("screen"); } catch (e) {} }
+  function format() { return ["audio/webm;codecs=opus", "audio/ogg;codecs=opus", "audio/mp4", "audio/webm"].filter(function (f) { return window.MediaRecorder && MediaRecorder.isTypeSupported(f); })[0] || ""; }
+  function force(an) { if (!an) return 0; var d = new Uint8Array(an.fftSize), m = 0; an.getByteTimeDomainData(d); for (var i = 0; i < d.length; i++) m = Math.max(m, Math.abs(d[i] - 128)); return m < 4 ? 0 : Math.min(1, Math.max(0.12, m / 60)); }
+  async function demarrer(type, titre, participants, serie, genre) {
+    if (A.rec) return { ok: false, erreur: "Un enregistrement est déjà en cours." };
+    if (!navigator.mediaDevices || !window.MediaRecorder) return { ok: false, erreur: "Ce navigateur ne peut pas enregistrer. Utilisez Chrome, Edge ou Safari à jour." };
+    var ecran = null, micro;
+    if (type === "visio") {
+      if (!navigator.mediaDevices.getDisplayMedia) return { ok: false, erreur: "Une visio s'enregistre depuis un ordinateur, avec Chrome ou Edge." };
+      try { ecran = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false }, systemAudio: "include", selfBrowserSurface: "exclude" }); } catch (e) { return { ok: false, erreur: "Partage annulé." }; }
+      if (!ecran.getAudioTracks().length) { ecran.getTracks().forEach(function (t) { t.stop(); }); return { ok: false, erreur: "Le son de la visio n'a pas été partagé. Recommencez en cochant « Partager l'audio de l'onglet » (ou « du système » pour un écran entier)." }; }
+    }
+    try { micro = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: type === "visio", noiseSuppression: true, autoGainControl: true, channelCount: 1 } }); }
+    catch (e) { if (ecran) ecran.getTracks().forEach(function (t) { t.stop(); }); return { ok: false, erreur: "Accès au micro refusé. Autorisez le micro pour cette page dans les réglages du navigateur, puis réessayez." }; }
+    var ctx = new (window.AudioContext || window.webkitAudioContext)(), dest = ctx.createMediaStreamDestination(), an = { micro: ctx.createAnalyser() };
+    an.micro.fftSize = 1024; var sm = ctx.createMediaStreamSource(micro); sm.connect(an.micro); sm.connect(dest);
+    if (ecran) { var se = ctx.createMediaStreamSource(new MediaStream(ecran.getAudioTracks())); an.pc = ctx.createAnalyser(); an.pc.fftSize = 1024; se.connect(an.pc); se.connect(dest); }
+    var R = A.rec = { type: type, titre: titre.trim() || "Réunion du " + date(new Date()).slice(0, 5) + " " + date(new Date()).slice(11), participants: participants.slice(), notes: "", serie: serie || "", genre: genre || "", debut: new Date(), t0: Date.now(), an: an, ctx: ctx, flux: [micro].concat(ecran ? [ecran] : []), son: ecran ? dest.stream : micro, blobs: [], pic: 0, mime: format() };
+    if (ecran) ecran.getTracks().forEach(function (t) { t.addEventListener("ended", function () { if (A.rec === R) arreter(); }); });
+    micro.getAudioTracks()[0].addEventListener("ended", function () { if (A.rec === R) { R.alerte = "le micro a été coupé"; } });
+    segment(R); veille(); retenir(participants);
+    A.direct = prefs.direct === false ? null : ecouterDirect(R, ctx, ecran ? dest.stream : micro);
+    return { ok: true };
+  }
+  function segment(R) {
+    var parts = [], taille = 0, o = { audioBitsPerSecond: DEBIT }; if (R.mime) o.mimeType = R.mime;
+    var m = R.mr = new MediaRecorder(R.son, o);
+    m.ondataavailable = function (e) { if (e.data && e.data.size) { parts.push(e.data); taille += e.data.size; if (taille > TAILLE_MAX - 400000 && m.state === "recording" && !R.fin) m.stop(); } };
+    m.onstop = function () { R.blobs.push(new Blob(parts, { type: m.mimeType || R.mime || "audio/webm" })); if (R.fin) R.fin(); else segment(R); };
+    m.start(10000);
+  }
+  function arreter() {
+    var R = A.rec; if (!R || R.fin) return Promise.resolve({ ok: true });
+    var duree = (Date.now() - R.t0) / 1000;
+    return new Promise(function (ok) {
+      R.fin = function () {
+        R.flux.forEach(function (f) { f.getTracks().forEach(function (t) { t.stop(); }); }); if (A.direct) A.direct.arreter(); setTimeout(function () { R.ctx.close(); }, 500);
+        try { if (verrou) verrou.release(); } catch (e) {}
+        A.rec = null; retenir(R.participants);
+        if (duree < 20) dire("Enregistrement trop court (moins de 20 secondes) : rien n'a été envoyé.", "alerte"); else deposer(R.blobs, R, duree, R.type);
+        ok({ ok: true });
+      };
+      R.mr.stop();
+    });
+  }
+  window.addEventListener("beforeunload", function (e) { if (A.rec || A.attente.length) { e.preventDefault(); e.returnValue = ""; } });
+
+  /* ---------- texte en direct */
+  function ecouterDirect(R, ctx, flux) {
+    var D = { etat: "connexion", phrases: [], partiel: null, fini: false }, ws = null, reste = [], echecs = 0, energies = [], decalage = 0;
+    var src = ctx.createMediaStreamSource(flux), sp = ctx.createScriptProcessor(4096, 1, 1), pos = 0;
+    src.connect(sp); sp.connect(ctx.destination);
+    sp.onaudioprocess = function (e) {
+      if (!ws || ws.readyState !== 1) return;
+      var x = e.inputBuffer.getChannelData(0), k = ctx.sampleRate / 16000, somme = 0;
+      for (; pos < x.length; pos += k) { var a = Math.floor(pos), b = Math.min(x.length, Math.max(a + 1, Math.floor(pos + k))); somme = 0; for (var i = a; i < b; i++) somme += x[i]; reste.push(Math.max(-1, Math.min(1, somme / (b - a))) * 32767); }
+      pos -= x.length;
+      while (reste.length >= 3200) { ws.send(new Int16Array(reste.splice(0, 3200)).buffer); energies.push([force(R.an.micro), force(R.an.pc)]); }
+    };
+    function qui(d, f) { if (!R.an.pc) return ""; var e = energies.slice(Math.floor(d / 200), Math.floor(f / 200) + 1), m = 0, p = 0; e.forEach(function (v) { m += v[0]; p += v[1]; }); return e.length ? (m > p ? "Vous" : "Visio") : ""; }
+    async function connecter() {
+      if (D.fini) return;
+      var r = await appel("transcription-reunion-espace-v2?quoi=direct&email=" + encodeURIComponent(moi.email)); if (D.fini) return;
+      if (!r.token) return rate();
+      var rang = { personne: 1, mot: 0 }, mots = R.participants.concat(A.memoire.slice().sort(function (a, b) { return (a.type in rang ? rang[a.type] : 2) - (b.type in rang ? rang[b.type] : 2); }).map(function (m) { return m.terme; })).filter(function (t) { return t && t.length <= 50; });
+      var q = new URLSearchParams({ sample_rate: "16000", speech_model: "assemblyai-stt-3-7-realtime", language_codes: '["fr"]', token: r.token }); if (mots.length) q.set("keyterms_prompt", JSON.stringify(Array.from(new Set(mots)).slice(0, 100)));
+      var w = ws = new WebSocket(DIRECT + "?" + q), t0 = Date.now();
+      w.onopen = function () { reste = []; energies = []; decalage = (Date.now() - R.t0) / 1000; };
+      w.onmessage = function (e) {
+        var m = JSON.parse(e.data); if (m.type === "Begin") D.etat = "ok"; if (m.type !== "Turn" || !(m.transcript || "").trim()) return;
+        var l = m.words || [], d = l.length ? l[0].start : 0, f = l.length ? l[l.length - 1].end : 0, p = { t: decalage + d / 1000, texte: m.transcript.trim(), qui: qui(d, f) };
+        if (m.end_of_turn) { D.phrases.push(p); D.partiel = null; } else D.partiel = p;
+      };
+      w.onclose = function () { if (ws === w) ws = null; D.partiel = null; if (Date.now() - t0 > 60000) echecs = 0; rate(); };
+    }
+    function rate() { if (D.fini) { D.etat = "fini"; return; } if (++echecs >= 4) { D.etat = "coupe"; return; } D.etat = "connexion"; setTimeout(connecter, 3000 * echecs); }
+    D.arreter = function () { D.fini = true; sp.onaudioprocess = null; try { sp.disconnect(); src.disconnect(); } catch (e) {} if (ws && ws.readyState === 1) { var w = ws; w.send(JSON.stringify({ type: "Terminate" })); setTimeout(function () { w.close(); }, 5000); } else if (ws) ws.close(); };
+    connecter(); return D;
+  }
+
+  /* ---------- fonctions appelées par les écrans */
+  function retenir(n) { if (n.length) { prefs.recents = Array.from(new Set(n.concat(prefs.recents || []))).slice(0, 30); ecrire(PREFS, prefs); } }
+  function retenirMots(l) {
+    l.forEach(function (a) { var x = A.memoire.filter(function (m) { return m.terme.toLowerCase() === a.terme.toLowerCase(); })[0]; if (!x) A.memoire.push(x = { terme: a.terme, variantes: "", type: a.type || "mot", ajoute_par: moi.nom || "" }); var v = x.variantes.split(" ; ").filter(Boolean); if (a.variante && v.map(function (y) { return y.toLowerCase(); }).indexOf(a.variante.toLowerCase()) < 0) x.variantes = v.concat(a.variante).join(" ; "); });
+  }
+  async function chargerSuivi() { var r = await suivre({ quoi: "liste" }); if (r.ok) A.suivi = { actions: r.actions || [], reunions: r.reunions || [], charge: true }; return r; }
+  function dureeDe(f) { return new Promise(function (ok) { var a = new Audio(), fin = function (d) { URL.revokeObjectURL(a.src); ok(isFinite(d) && d > 0 ? d : 0); }; a.preload = "metadata"; a.onloadedmetadata = function () { fin(a.duration); }; a.onerror = function () { fin(0); }; a.src = URL.createObjectURL(f); }); }
+  var api = {
+    etat: async function () {
+      var R = A.rec, D = A.direct, f = R && { micro: force(R.an.micro), pc: force(R.an.pc) }; if (R) R.pic = Math.max(R.pic, f.micro);
+      return { web: true, connecte: !!moi, email: moi ? moi.email : "", nom: moi ? moi.nom : "", version: "web 2.2", direct_actif: prefs.direct !== false, rev: A.rev, message: A.message,
+        enreg: R && { type: R.type, titre: R.titre, duree: (Date.now() - R.t0) / 1000, muet: !R.pic, micro: f.micro, pc: f.pc, alerte: R.alerte || "", participants: R.participants, notes: R.notes, serie: R.serie, genre: R.genre },
+        direct: D && { etat: D.etat, n: D.phrases.length, partiel: D.partiel }, en_attente: envoiEnCours ? [] : A.attente.map(function (x) { return x.champs.titre; }), en_cours: A.enCours.map(function (x) { return { titre: x.titre, etape: x.etape, texte: x.texte }; }) };
+    },
+    suggestion: async function () { return { titre: "Réunion du " + date(new Date()).slice(0, 5) + " " + date(new Date()).slice(11), participants: [], serie: "" }; },
+    liste: async function () { return A.aRelire.map(function (c) { var k = c.contenu || {}; return { reunion_id: c.reunion_id, titre: c.titre, statut: c.statut, debut: k.debut, duree_min: k.duree_min, brouillon: !!localStorage.getItem(BROUILLON + c.reunion_id), questions: (k.a_verifier || []).length + (k.intervenants || []).filter(function (i) { return !i.nom; }).length }; }); },
+    lire: async function (id) { var c = A.aRelire.filter(function (x) { return x.reunion_id === id; })[0]; return c ? { cr: c, brouillon: lire(BROUILLON + id, null), son: false } : null; },
+    brouillon: async function (id, d) { ecrire(BROUILLON + id, d); },
+    extrait: async function () { return ""; },
+    direct: async function (n) { return A.direct ? A.direct.phrases.slice(n) : []; },
+    personnes: async function () { return Array.from(new Set([moi && moi.nom].concat(prefs.recents || [], A.collegues, A.memoire.filter(function (m) { return m.type === "personne"; }).map(function (m) { return m.terme; })).filter(function (n) { return n && n.indexOf("@") < 0; }))); },
+    memoire: async function () { return A.memoire.slice().sort(function (a, b) { return a.terme.localeCompare(b.terme, "fr"); }); },
+    changer_memoire: async function (plus, moins) { var r = await poster("transcription-reunion-valider-v2", { reunion_id: "", action: "memoire", apprendre: plus, oublier: moins }); if (r.ok) { retenirMots(plus); var p = moins.map(function (m) { return m.toLowerCase(); }); A.memoire = A.memoire.filter(function (m) { return p.indexOf(m.terme.toLowerCase()) < 0; }); } return r; },
+    copier: async function (t) { try { await navigator.clipboard.writeText(t); return true; } catch (e) { return false; } },
+    connecter: async function (email, code) {
+      var c = { email: email.trim().toLowerCase(), code: code.trim().toLowerCase() };
+      if (!/@lyophilise\.(com|fr)$/.test(c.email)) return { ok: false, erreur: "Indiquez votre adresse @lyophilise.com." }; if (c.code.length < 8) return { ok: false, erreur: "Indiquez votre code personnel." };
+      var r = await lireCompte(c); if (!r.ok) return { ok: false, erreur: "Connexion refusée : " + r.erreur };
+      moi = { email: c.email, code: c.code, nom: r.nom || c.email }; ecrire(CLE, moi); recevoir(r); A.vus = A.aRelire.map(function (x) { return x.reunion_id; }); return { ok: true };
+    },
+    deconnecter: async function () {
+      localStorage.removeItem(CLE); Object.keys(localStorage).forEach(function (k) { if (k.indexOf(BROUILLON) === 0) localStorage.removeItem(k); });
+      moi = null; A.aRelire = []; A.memoire = []; A.suivi = { actions: [], reunions: [], charge: false }; A.vus = null; A.message = null;
+    },
+    demarrer: demarrer, arreter: arreter,
+    modifier: async function (t, p, n) { var R = A.rec; if (R) { R.titre = t.trim() || R.titre; R.participants = p.slice(); R.notes = n; } },
+    importer: function (titre, participants, serie, genre) {
+      return new Promise(function (ok) {
+        var i = document.createElement("input"); i.type = "file"; i.accept = "audio/*,video/*,.m4a,.mp3,.wav,.aac,.ogg,.opus,.webm,.mp4"; i.oncancel = function () { ok({ ok: false, erreur: "" }); };
+        i.onchange = async function () {
+          var f = i.files[0]; if (!f) return ok({ ok: false, erreur: "" });
+          if (f.size > TAILLE_MAX) return ok({ ok: false, erreur: "Ce fichier est trop lourd pour la page web (" + Math.round(f.size / 1048576) + " Mo, maximum 14). L'appli Windows, elle, accepte tous les fichiers." });
+          var d = await dureeDe(f); if (d && d < 20) return ok({ ok: false, erreur: "Moins de 20 secondes : rien à transcrire." });
+          var t = titre.trim(); deposer([f], { titre: !t || /^Réunion du /.test(t) ? f.name.replace(/\.[^.]+$/, "") : t, participants: participants, serie: serie, genre: genre, debut: new Date(f.lastModified) }, d, "import", f.name); ok({ ok: true });
+        };
+        i.click();
+      });
+    },
+    actualiser: verifier, renvoyer: async function () { vider(); },
+    decider: async function (id, action, contenu, plus) {
+      var r = await poster("transcription-reunion-valider-v2", { reunion_id: id, action: action, compte_rendu: contenu || {}, apprendre: plus || [], oublier: [] }); if (!r.ok) return r;
+      localStorage.removeItem(BROUILLON + id); if (action === "valider") { retenirMots(plus || []); A.suivi.charge = false; }
+      A.aRelire = A.aRelire.filter(function (c) { return c.reunion_id !== id; }); A.rev++; dire(action === "valider" ? "Compte rendu classé dans Notion." : "Compte rendu supprimé.", "ok", action === "valider" ? r.url : ""); return { ok: true };
+    },
+    ouvrir_notion: async function (u) { if (/^https:\/\/(www\.notion\.so|app\.notion\.com|notion\.so)\//.test(u)) window.open(u, "_blank", "noopener"); },
+    regler: async function (a, b, direct) { prefs.direct = !!direct; ecrire(PREFS, prefs); return { ok: true }; },
+    suivi: async function (recharger) { if (recharger || !A.suivi.charge) { var r = await chargerSuivi(); if (!r.ok) return Object.assign({}, A.suivi, { erreur: r.erreur }); } return A.suivi; },
+    statut: async function (id, s) { return suivre({ quoi: "statut", action_id: id, statut: s }); },
+    question: async function (t) { return suivre({ quoi: "question", question: t }); },
+    preparer: async function (s) { return suivre({ quoi: "preparer", serie: s }); },
+    slack: async function (c, t) { return suivre({ quoi: "slack", canal: c, texte: t }); }
+  };
+  window.pywebview = { api: api };
+  if (moi) verifier();
+})();
+</script>
 <script>
 (function () {
   "use strict";
-  var BASE = "https://lyophilise.app.n8n.cloud/webhook/";
-  var ENVOI = BASE + "transcription-reunion";
-  var RELIRE = BASE + "transcription-reunion-relire";
-  var VALIDER = BASE + "transcription-reunion-valider";
-  var CATEGORIES = ["Achats", "Compta", "Direction", "Hors Web", "Logistique", "Magasin", "Produits", "Service Client", "Soledis", "Tous", "Web"];
-  var SEGMENT_MS = 60 * 60 * 1000;
-  var CLE = "lyo-comptes-rendus";
+  var MODE = "grande";
+  var CATEGORIES = ["Achats","Compta","Direction","Hors Web","Logistique","Magasin","Produits","Service Client","Soledis","Tous","Web"];
+  var GENRES = [["", "Réunion classique"], ["equipe", "Point d'équipe"], ["fournisseur", "Fournisseur"], ["prestataire", "Prestataire (Soledis, agence…)"], ["projet", "Projet"], ["entretien", "Entretien individuel"]];
+  var CANAUX = [["C0CUEESKTV1", "achats"], ["C0CU5A2C1BR", "commercial"], ["C0CUNJ1D8QZ", "communication"], ["C0CUJNDRY9L", "compta"], ["C0CULG0G5RQ", "direction"], ["C0D012V5FA4", "logistique"], ["C0CUJNDGPEJ", "magasin-lorient"], ["C0D012W8LGY", "produits"], ["C0CUJNDBNA2", "service-client"], ["C0D010WUJAC", "tous-lyophilise-amp-co"], ["C0CUNJ19W7K", "web"]];
+  var STATUTS = ["À faire", "En cours", "Fait", "Abandonné"];
+  var $ = function (i) { return document.getElementById(i); };
+  var api, etat = {}, vue = "", courant = null, revListe = -1, revMsg = 0;
+  var cacher = function (el, oui) { el.classList.toggle("masque", !!oui); };
+  function temps(s) { s = Math.floor(s); return Math.floor(s / 3600) + ":" + String(Math.floor(s % 3600 / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0"); }
+  function msg(id, t, type) { var e = $(id); e.textContent = t || ""; e.className = "msg " + (type || "erreur") + (t ? "" : " masque"); }
+  function noms(t) { return t.split(",").map(function (x) { return x.trim(); }).filter(Boolean); }
+  function el(nom, classe, texte, parent) { var e = document.createElement(nom); if (classe) e.className = classe; if (texte != null) e.textContent = texte; if (parent) parent.appendChild(e); return e; }
+  function demander(titre, texte, oui, champ) {
+    return new Promise(function (ok) {
+      $("d-titre").textContent = titre; $("d-texte").textContent = texte; $("d-oui").textContent = oui;
+      cacher($("d-champ"), champ == null); cacher($("d-memo"), champ == null); $("d-champ").value = champ || "";
+      var d = $("dlg"); d.returnValue = "";
+      $("d-oui").onclick = function () { d.close("oui"); }; $("d-non").onclick = function () { d.close(""); };
+      $("d-champ").onkeydown = function (e) { if (e.key === "Enter") d.close("oui"); };
+      d.onclose = function () { ok(d.returnValue === "oui"); };
+      d.showModal(); if (champ != null) $("d-champ").select();
+    });
+  }
 
-  var $ = function (id) { return document.getElementById(id); };
-  var vues = ["vue-connexion", "vue-accueil", "vue-rec", "vue-envoi", "vue-relire"];
-  var vueCourante = "";
-  function montrer(id) {
-    vueCourante = id;
-    vues.forEach(function (v) { $(v).classList.toggle("masque", v !== id); });
-    $("b-deconnexion").classList.toggle("masque", id !== "vue-accueil");
+  /* ---------- personnes en un clic */
+  var annuaire = [];
+  function choixGens(zone, choisis, change) {
+    var tout = false;
+    function rendre(focus) {
+      zone.textContent = "";
+      choisis.forEach(function (n) { var b = el("button", "pers pris", n + "  ×", zone); b.title = "Retirer"; b.onclick = function () { choisis.splice(choisis.indexOf(n), 1); fini(); }; });
+      var reste = annuaire.filter(function (n) { return choisis.indexOf(n) < 0; });
+      (tout ? reste : reste.slice(0, 12)).forEach(function (n) { var b = el("button", "pers", "+ " + n, zone); b.onclick = function () { ajouter(n); }; });
+      if (!tout && reste.length > 12) el("button", "ajout", "Voir les " + (reste.length - 12) + " autres", zone).onclick = function () { tout = true; rendre(); };
+      var x = el("input", "", null, zone); x.type = "text"; x.placeholder = "Autre personne…"; x.setAttribute("aria-label", "Ajouter une autre personne");
+      x.onkeydown = function (e) { if (e.key === "Enter" || e.key === ",") { e.preventDefault(); ajouter(x.value, true); } };
+      x.onchange = function () { ajouter(x.value, true); };
+      if (focus) x.focus();
+    }
+    function ajouter(v, focus) { var avant = choisis.length; noms(v).forEach(function (n) { if (choisis.indexOf(n) < 0) choisis.push(n); }); if (choisis.length !== avant) fini(focus); }
+    function fini(focus) { rendre(focus); if (change) change(choisis); }
+    rendre();
+    return choisis;
+  }
+
+  /* ---------- indicateur de voix, commun aux deux fenêtres */
+  var historique = [], derniere = 0, quoi = "";
+  function voix(id, n, haut, e) {
+    var z = $(id), m = (n - 1) / 2;
+    while (z.children.length < n) z.appendChild(document.createElement("i"));
+    historique.unshift(Math.max(e.micro, e.pc)); historique.length = Math.min(historique.length, m + 1);
+    for (var i = 0; i < n; i++) z.children[i].style.height = 4 + (historique[Math.abs(i - m)] || 0) * (haut - 4) + "px";
+    var t = Date.now();
+    if (e.micro || e.pc) { derniere = t; quoi = e.micro >= e.pc ? "On vous entend" : "On entend la visio"; }
+    var parle = t - derniere < 900;
+    z.classList.toggle("parle", parle);
+    return parle ? quoi : "Silence";
+  }
+
+  /* ---------- petite fenêtre */
+  function majPetite() {
+    var m = etat.mini;
+    cacher($("p-prop"), m !== "proposition"); cacher($("p-rec"), m !== "rec"); cacher($("p-pret"), m !== "pret");
+    if (m === "proposition") { $("pp-titre").textContent = "Enregistrer cette réunion ?"; $("pp-aide").textContent = etat.proposition.appli + (etat.proposition.titre ? " · " + etat.proposition.titre : ""); }
+    if (m === "rec" && etat.enreg) { $("pr-temps").textContent = temps(etat.enreg.duree); $("pr-texte").textContent = voix("pr-barres", 9, 20, etat.enreg); }
+    if (m === "pret") { $("pt-titre").textContent = etat.pret.n > 1 ? etat.pret.n + " comptes rendus à relire" : "Compte rendu prêt à relire"; $("pt-aide").textContent = etat.pret.titre; }
+  }
+  if (MODE === "petite") document.querySelectorAll("#petite [data-api]").forEach(function (b) { b.onclick = function () { api[b.dataset.api](); }; });
+
+  /* ---------- grande fenêtre */
+  function montrer(v) {
+    vue = v;
+    ["connexion", "accueil", "rec", "texte", "relire", "memoire", "reglages", "actions", "demander", "fiche"].forEach(function (x) { cacher($("v-" + x), x !== v); });
+    cacher($("b-reglages"), v !== "accueil"); ["b-memoire", "b-actions", "b-demander"].forEach(function (b) { cacher($(b), v !== "accueil"); }); cacher($("corriger"), true); taire();
     window.scrollTo(0, 0);
   }
-  function message(id, texte, type) {
-    var el = $(id);
-    el.textContent = texte || "";
-    el.className = "etat " + (type || "erreur") + (texte ? "" : " masque");
+  var gensAccueil = [], gensRec = [], bouge = false, passe = { actions: [], reunions: [] };
+  function options(sel, liste, valeur) { sel.textContent = ""; liste.forEach(function (o) { var x = el("option", "", o[1], sel); x.value = o[0]; }); sel.value = valeur || ""; if (sel.selectedIndex < 0) sel.selectedIndex = 0; }
+  function series() { var vues = {}; return passe.reunions.filter(function (r) { return !vues[r.serie] && (vues[r.serie] = true); }); }
+  function choixSerie(valeur) {
+    options($("a-serie"), [["", passe.reunions.length ? "Non, première fois" : "Aucune réunion validée pour l'instant"]].concat(series().map(function (r) { return [r.serie, r.titre + " · " + (r.debut || "").slice(0, 10)]; })), valeur);
+    majSerie();
   }
-  function maintenant(d) {
-    return d.toLocaleDateString("fr-FR") + " " + d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+  function majSerie() {
+    var r = passe.reunions.filter(function (x) { return x.serie === $("a-serie").value; })[0];
+    cacher($("b-preparer"), !r); if (r && r.type_reunion && !$("a-genre").value) $("a-genre").value = r.type_reunion;
+    cacher($("a-entretien"), $("a-genre").value !== "entretien");
   }
-
-  var moi = null;
-  try { moi = JSON.parse(localStorage.getItem(CLE) || "null"); } catch (e) {}
-
-  async function lireListe(email, code) {
-    var r = await fetch(RELIRE + "?email=" + encodeURIComponent(email), { headers: { "x-lyo-code": code } });
-    var j = {}; try { j = await r.json(); } catch (e) {}
-    if (!r.ok || !j.ok) throw new Error(j.erreur || ("HTTP " + r.status));
-    return j;
+  async function accueil() {
+    montrer("accueil"); revListe = -1; bouge = false; $("a-titre").value = ""; gensAccueil = []; options($("a-genre"), GENRES, ""); choixSerie("");
+    annuaire = await api.personnes(); choixGens($("a-gens"), gensAccueil, function () { bouge = true; });
+    var s = await api.suggestion();
+    if (vue !== "accueil") return;
+    if (!$("a-titre").value) $("a-titre").value = s.titre;
+    if (!bouge && s.participants.length) choixGens($("a-gens"), gensAccueil = s.participants.slice(), null);
+    var p = await api.suivi(false); if (vue !== "accueil") return;
+    var choisi = $("a-serie").value; passe = p; choixSerie(choisi || s.serie);
   }
-
-  $("b-connexion").addEventListener("click", async function () {
-    var btn = this;
-    var email = $("c-email").value.trim().toLowerCase();
-    var code = $("c-code").value.trim().toLowerCase();
-    if (!/@lyophilise\.(com|fr)$/.test(email)) { message("m-connexion", "Indiquez votre adresse @lyophilise.com."); return; }
-    if (code.length < 8) { message("m-connexion", "Indiquez votre code personnel."); return; }
-    btn.disabled = true;
-    message("m-connexion", "Vérification…", "alerte");
-    try {
-      var j = await lireListe(email, code);
-      moi = { email: email, code: code, nom: j.nom || "" };
-      localStorage.setItem(CLE, JSON.stringify(moi));
-      message("m-connexion", "");
-      aRelire = j.comptes_rendus || [];
-      ouvrirAccueil();
-    } catch (e) {
-      message("m-connexion", "Connexion refusée : " + (e.message || e) + ".");
-    } finally { btn.disabled = false; }
-  });
-  $("b-deconnexion").addEventListener("click", function () {
-    if (!confirm("Se déconnecter sur cet appareil ?")) return;
-    localStorage.removeItem(CLE); moi = null; aRelire = [];
-    $("c-email").value = ""; $("c-code").value = "";
-    montrer("vue-connexion");
-  });
-
-  var aRelire = [], courant = null, minuteur = null;
-
-  function ouvrirAccueil(msg, type) {
-    $("p-titre").value = "Réunion du " + maintenant(new Date());
-    $("p-part").value = "";
-    message("m-prepa", "");
-    message("m-accueil", msg || "", type || "ok");
-    montrer("vue-accueil");
-    afficherListe();
-    chargerARelire();
-  }
-
-  async function chargerARelire() {
-    if (!moi) return;
-    try {
-      var j = await lireListe(moi.email, moi.code);
-      aRelire = j.comptes_rendus || [];
-      afficherListe();
-    } catch (e) {
-      var m = String(e.message || "");
-      if (m.indexOf("Code personnel") >= 0 || m.indexOf("inscrite") >= 0) {
-        localStorage.removeItem(CLE); moi = null; montrer("vue-connexion");
-        message("m-connexion", "Votre accès a changé : reconnectez-vous (" + m + ").");
-      }
+  async function afficherListe() {
+    var z = $("liste"), crs = await api.liste(); z.textContent = "";
+    function ligne(titre, sous, bouton, action, attente) {
+      var l = el("div", "ligne", null, z);
+      if (attente) el("span", "tourne", null, l);
+      var d = el("div", "", null, l); el("b", "", titre, d); el("p", "aide", sous, d);
+      if (bouton) el("button", "secondaire", bouton, l).onclick = action;
     }
-  }
-
-  function afficherListe() {
-    var zone = $("liste-cr");
-    zone.textContent = "";
-    if (!aRelire.length) {
-      var p = document.createElement("p"); p.className = "vide";
-      p.textContent = "Rien à relire pour l'instant. Après un enregistrement, le compte rendu apparaît ici en quelques minutes.";
-      zone.appendChild(p);
-      return;
-    }
-    aRelire.forEach(function (cr) {
-      var l = document.createElement("div"); l.className = "cr-ligne";
-      var t = document.createElement("div");
-      var b = document.createElement("b"); b.textContent = cr.titre || "Réunion";
-      var sm = document.createElement("small");
-      if (cr.statut === "echec") { sm.className = "echec"; sm.textContent = "Transcription échouée"; }
-      else { sm.textContent = ((cr.contenu && cr.contenu.debut) || "") + (cr.contenu && cr.contenu.test ? " · test" : ""); }
-      t.appendChild(b); t.appendChild(sm);
-      var bt = document.createElement("button");
-      bt.className = cr.statut === "echec" ? "secondaire" : "principal";
-      bt.textContent = cr.statut === "echec" ? "Voir" : "Relire";
-      bt.addEventListener("click", function () { ouvrirRelecture(cr); });
-      l.appendChild(t); l.appendChild(bt); zone.appendChild(l);
+    (etat.en_attente || []).forEach(function (t) { ligne(t, "Pas encore envoyé (connexion ?), nouvel essai automatique", "Réessayer", function () { api.renvoyer(); }); });
+    (etat.en_cours || []).forEach(function (t, i) { ligne(t.titre, t.etape, t.texte && i === 0 ? "Lire le texte" : null, function () { voirTexte(t.titre); }, true); });
+    crs.forEach(function (c) {
+      var echec = c.statut === "echec";
+      ligne(c.titre || "Réunion", echec ? "La transcription a échoué" : [c.debut, c.duree_min ? c.duree_min + " min" : "", c.brouillon ? "relecture commencée" : c.questions ? (c.questions > 1 ? c.questions + " questions pour vous" : "1 question pour vous") : ""].filter(Boolean).join(" · "), echec ? "Voir" : c.brouillon ? "Reprendre" : "Relire", function () { relire(c.reunion_id); });
     });
+    if (!z.children.length) el("div", "vide", "Rien à relire. Après un enregistrement, le compte rendu arrive ici en une à quelques minutes.", z);
   }
-  $("b-actualiser").addEventListener("click", chargerARelire);
-  setInterval(function () { if (vueCourante === "vue-accueil" && document.visibilityState === "visible") chargerARelire(); }, 60000);
-  document.addEventListener("visibilitychange", function () {
-    if (document.visibilityState === "visible" && vueCourante === "vue-accueil") chargerARelire();
-  });
 
-  function lignes(t) { return String(t || "").split("\n").map(function (l) { return l.replace(/^[\s\-•]+/, "").trim(); }).filter(Boolean); }
-
-  function ouvrirRelecture(cr) {
-    courant = cr;
-    var c = cr.contenu || {};
-    var echec = cr.statut === "echec";
-    message("m-relire", "");
-    $("rl-infos").textContent = [c.debut, c.duree_min ? c.duree_min + " min" : "", c.test ? "TEST" : ""].filter(Boolean).join(" · ");
-    $("t-relire").textContent = echec ? (cr.titre || "Réunion") : "Relire le compte rendu";
-    $("rl-form").classList.toggle("masque", echec);
-    $("b-valider").classList.toggle("masque", echec);
-    if (echec) {
-      message("m-relire", "La transcription a échoué : " + (c.erreur || "erreur inconnue") + ". Supprimez ce message ; réenregistrez si besoin.", "erreur");
-    } else {
-      $("rl-titre").value = c.titre || cr.titre || "";
-      var cats = $("rl-cats"); cats.textContent = "";
-      CATEGORIES.forEach(function (n) {
-        var lab = document.createElement("label");
-        var i = document.createElement("input"); i.type = "checkbox"; i.value = n; i.checked = (c.categories || []).indexOf(n) >= 0;
-        lab.appendChild(i); lab.appendChild(document.createTextNode(n)); cats.appendChild(lab);
-      });
-      var noms = $("rl-noms"); noms.textContent = "";
-      (c.intervenants || []).forEach(function (it) {
-        var d = document.createElement("div"); d.className = "duo";
-        var sp = document.createElement("span");
-        sp.textContent = "Intervenant " + it.label + (it.nom && it.certitude && it.certitude !== "haute" ? " (à vérifier)" : "");
-        var inp = document.createElement("input"); inp.value = it.nom || ""; inp.dataset.label = it.label;
-        inp.setAttribute("aria-label", "Nom de l'intervenant " + it.label);
-        d.appendChild(sp); d.appendChild(inp); noms.appendChild(d);
-      });
-      $("rl-resume").value = c.resume || "";
-      $("rl-dec").value = (c.decisions || []).join("\n");
-      $("rl-act").value = (c.actions || []).map(function (a) { return [a.qui || "", a.quoi || "", a.echeance || ""].join(" | ").replace(/( \| )+$/, ""); }).join("\n");
-      $("rl-pts").value = (c.points_cles || []).join("\n");
-      $("rl-qs").value = (c.questions_ouvertes || []).join("\n");
+  /* ---------- enregistrement et texte en direct */
+  function court(s) { var t = temps(s); return t.replace(/^0:/, ""); }
+  function phrase(z, p, classe) { var l = el("p", classe || "", null, z); el("time", "", court(p.t), l); var d = el("span", "", null, l); if (p.qui) el("b", "", p.qui + " : ", d); d.appendChild(document.createTextNode(p.texte)); return l; }
+  var nDirect = 0, prov = null, demandeDirect = false;
+  async function majDirect() {
+    var d = etat.direct, z = $("r-flux");
+    if (!d) { $("r-direct").textContent = "Désactivé dans les réglages"; return; }
+    $("r-direct").textContent = { connexion: "Connexion…", ok: "À l'écoute", coupe: "Indisponible pour l'instant : l'enregistrement continue normalement", fini: "" }[d.etat] || "";
+    var enBas = z.scrollHeight - z.scrollTop - z.clientHeight < 60;
+    if (d.n > nDirect && !demandeDirect) {
+      demandeDirect = true; var ps = await api.direct(nDirect); demandeDirect = false;
+      if (prov) { prov.remove(); prov = null; }
+      ps.forEach(function (p) { phrase(z, p); }); nDirect += ps.length;
     }
-    montrer("vue-relire");
+    if (prov) { prov.remove(); prov = null; }
+    if (d.partiel) prov = phrase(z, d.partiel, "encours");
+    else if (!nDirect && !z.children.length) el("p", "aide", "", z).style.display = "none";
+    if (enBas) z.scrollTop = z.scrollHeight;
   }
-
-  function collecter() {
-    var c = courant.contenu || {};
-    return {
-      titre: $("rl-titre").value.trim() || c.titre || "",
-      categories: Array.prototype.map.call($("rl-cats").querySelectorAll("input:checked"), function (i) { return i.value; }),
-      intervenants: Array.prototype.map.call($("rl-noms").querySelectorAll("input"), function (i) {
-        var it = (c.intervenants || []).filter(function (x) { return x.label === i.dataset.label; })[0] || { label: i.dataset.label };
-        return Object.assign({}, it, { nom: i.value.trim(), certitude: i.value.trim() ? "haute" : "" });
-      }),
-      resume: $("rl-resume").value.trim(),
-      decisions: lignes($("rl-dec").value),
-      actions: lignes($("rl-act").value).map(function (l) {
-        var m = l.split("|").map(function (x) { return x.trim(); });
-        return m.length === 1 ? { qui: "", quoi: m[0], echeance: "" } : { qui: m[0], quoi: m[1] || "", echeance: m[2] || "" };
-      }).filter(function (a) { return a.quoi; }),
-      points_cles: lignes($("rl-pts").value),
-      questions_ouvertes: lignes($("rl-qs").value)
-    };
+  async function voirTexte(titre) {
+    montrer("texte"); $("t-titre").textContent = titre; var z = $("t-flux"); z.textContent = "";
+    var ps = await api.direct(0); ps.forEach(function (p) { phrase(z, p); });
+    if (!ps.length) el("div", "vide", "Aucun texte capté en direct.", z);
   }
+  function majRec() {
+    var e = etat.enreg; $("r-temps").textContent = temps(e.duree);
+    $("r-voix").textContent = voix("barres", 21, 44, e);
+    $("r-son").textContent = e.alerte ? "Attention, enregistrement incomplet : " + e.alerte + "." : e.duree > 6 && e.muet ? "Aucun son capté. Micro coupé ? Si Norton affiche une alerte, cliquez sur « Autoriser l'application »." : "";
+    majDirect();
+  }
+  function envoyerModifs() { return api.modifier($("r-titre").value, gensRec, $("r-notes").value); }
 
-  async function decider(action) {
-    var boutons = ["b-valider", "b-plustard", "b-supprimer"];
-    boutons.forEach(function (b) { $(b).disabled = true; });
-    message("m-relire", action === "valider" ? "Envoi dans Notion…" : "Suppression…", "alerte");
-    try {
-      var r = await fetch(VALIDER, {
-        method: "POST",
-        headers: { "x-lyo-code": moi.code, "content-type": "application/json" },
-        body: JSON.stringify({ email: moi.email, reunion_id: courant.reunion_id, action: action, compte_rendu: action === "valider" ? collecter() : {} })
-      });
-      var j = {}; try { j = await r.json(); } catch (e) {}
-      if (!r.ok || !j.ok) throw new Error(j.erreur || ("HTTP " + r.status));
-      var id = courant.reunion_id;
-      aRelire = aRelire.filter(function (x) { return x.reunion_id !== id; });
-      ouvrirAccueil(action === "valider" ? "Compte rendu classé dans Notion." : "Compte rendu supprimé.", "ok");
-      if (action === "valider" && j.url) {
-        var a = document.createElement("a"); a.href = j.url; a.target = "_blank"; a.rel = "noopener"; a.textContent = " Ouvrir la page Notion";
-        $("m-accueil").appendChild(a);
+  function majGrande() {
+    if (!etat.connecte) { if (vue !== "connexion") { montrer("connexion"); $("c-email").value = etat.email || ""; } return; }
+    if (etat.enreg) {
+      if (vue !== "rec") {
+        montrer("rec"); $("b-arreter").disabled = false;
+        $("r-type").textContent = etat.enreg.type === "visio" ? "Enregistrement de la visio" : "Enregistrement en présentiel";
+        $("r-titre").value = etat.enreg.titre; $("r-notes").value = etat.enreg.notes || "";
+        $("r-flux").textContent = ""; nDirect = 0; prov = null; choixGens($("r-gens"), gensRec = etat.enreg.participants.slice(), envoyerModifs);
       }
-    } catch (e) {
-      message("m-relire", "Impossible pour l'instant : " + (e.message || e) + ". Réessayez dans un instant.", "erreur");
-    } finally {
-      boutons.forEach(function (b) { $(b).disabled = false; });
+      majRec();
+    } else if (vue === "rec" || vue === "connexion" || vue === "") accueil();
+    if (etat.rev !== revListe) { revListe = etat.rev; afficherListe(); }
+    if (etat.message && etat.message.n !== revMsg) {
+      revMsg = etat.message.n; msg("m-accueil", etat.message.texte, etat.message.type);
+      if (etat.message.url) { var b = document.createElement("button"); b.textContent = "Ouvrir la page Notion"; b.style.marginLeft = "8px"; b.onclick = function () { api.ouvrir_notion(etat.message.url); }; $("m-accueil").appendChild(b); }
     }
   }
-  $("b-valider").addEventListener("click", function () {
-    if (!$("rl-cats").querySelector("input:checked") && !confirm("Aucun service coché. Envoyer quand même dans Notion ?")) return;
-    decider("valider");
-  });
-  $("b-supprimer").addEventListener("click", function () {
-    if (confirm("Supprimer ce compte rendu sans l'envoyer dans Notion ? Il ne pourra pas être récupéré.")) decider("supprimer");
-  });
-  $("b-plustard").addEventListener("click", function () { ouvrirAccueil(); });
+  window.ouvrirRelecture = function (id) { if (!etat.enreg) relire(id); };
 
-  // ---------- enregistrement
-  var flux = [], fluxEnreg = null, enregistreur = null, morceaux = [], segments = [], mime = "";
-  var debut = 0, tic = null, verrou = null, contexte = null, analyseur = null, rotation = null;
-  var session = null, enAttente = [];
-
-  var visioPossible = !!(navigator.mediaDevices && navigator.mediaDevices.getDisplayMedia) && !/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent);
-  if (/Windows/i.test(navigator.userAgent) && !/Mobile/i.test(navigator.userAgent)) $("carte-appli").classList.remove("masque");
-  if (visioPossible) {
-    $("b-visio").classList.remove("masque");
-    $("aide-visio").classList.remove("masque");
-    $("boutons-rec").classList.add("deux");
-  }
-
-  function choisirFormat() {
-    var formats = ["audio/webm;codecs=opus", "audio/ogg;codecs=opus", "audio/mp4", "audio/webm"];
-    for (var i = 0; i < formats.length; i++) {
-      if (window.MediaRecorder && MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(formats[i])) return formats[i];
-    }
-    return "";
-  }
-  function extension(m) { return m.indexOf("mp4") >= 0 ? "m4a" : m.indexOf("ogg") >= 0 ? "ogg" : "webm"; }
-
-  function nouvelEnregistreur() {
-    morceaux = [];
-    var opts = { audioBitsPerSecond: 24000 };
-    if (mime) opts.mimeType = mime;
-    var rec = new MediaRecorder(fluxEnreg, opts);
-    var parts = morceaux;
-    rec.ondataavailable = function (e) { if (e.data && e.data.size) parts.push(e.data); };
-    rec.onstop = function () {
-      segments.push(new Blob(parts, { type: rec.mimeType || mime || "audio/webm" }));
-      if (session && session.continuer) { nouvelEnregistreur(); enregistreur.start(10000); }
-      else if (session && session.fin) { session.fin(); }
-    };
-    enregistreur = rec;
-  }
-
-  async function garderEcranAllume() {
-    try { if ("wakeLock" in navigator) verrou = await navigator.wakeLock.request("screen"); } catch (e) {}
-  }
-  document.addEventListener("visibilitychange", function () {
-    if (!enregistreur || enregistreur.state !== "recording") return;
-    if (document.visibilityState === "visible") garderEcranAllume();
-    else if (session && session.type === "presentiel") message("m-rec", "Gardez cette page ouverte et l'écran allumé, sinon l'enregistrement peut s'interrompre.", "alerte");
-  });
-
-  function afficherNiveau() {
-    if (!analyseur) return;
-    var data = new Uint8Array(analyseur.fftSize);
-    (function boucle() {
-      if (!analyseur) return;
-      analyseur.getByteTimeDomainData(data);
-      var max = 0;
-      for (var i = 0; i < data.length; i++) { var v = Math.abs(data[i] - 128); if (v > max) max = v; }
-      $("niveau").style.width = Math.min(100, max * 1.6) + "%";
-      requestAnimationFrame(boucle);
-    })();
-  }
-
-  function couperFlux() {
-    flux.forEach(function (f) { f.getTracks().forEach(function (t) { t.stop(); }); });
-    flux = []; fluxEnreg = null;
-  }
-
+  $("b-connexion").onclick = async function () {
+    var b = this; b.disabled = true; msg("m-connexion", "Vérification…", "alerte");
+    var r = await api.connecter($("c-email").value, $("c-code").value);
+    b.disabled = false; msg("m-connexion", r.ok ? "" : r.erreur);
+  };
+  $("c-code").onkeydown = function (e) { if (e.key === "Enter") $("b-connexion").click(); };
   async function demarrer(type) {
-    message("m-prepa", "");
-    if (!navigator.mediaDevices || !window.MediaRecorder) { message("m-prepa", "Ce navigateur ne peut pas enregistrer. Utilisez Chrome, Edge ou Safari à jour."); return; }
-    var micro = null, ecran = null;
-    if (type === "visio") {
-      try {
-        ecran = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false }, systemAudio: "include", selfBrowserSurface: "exclude" });
-      } catch (e) { message("m-prepa", "Partage annulé."); return; }
-      if (!ecran.getAudioTracks().length) {
-        ecran.getTracks().forEach(function (t) { t.stop(); });
-        message("m-prepa", "Le son de la visio n'a pas été partagé. Recommencez en cochant « Partager l'audio de l'onglet » (ou « du système » pour un écran entier).");
-        return;
-      }
+    $("b-presentiel").disabled = $("b-visio").disabled = true; msg("m-accueil", "");
+    var r = await api.demarrer(type, $("a-titre").value, gensAccueil, $("a-serie").value, $("a-genre").value);
+    $("b-presentiel").disabled = $("b-visio").disabled = false;
+    if (!r.ok) msg("m-accueil", r.erreur);
+  }
+  $("a-serie").onchange = $("a-genre").onchange = majSerie;
+  $("b-importer").onclick = async function () {
+    this.disabled = true; msg("m-accueil", ""); var r = await api.importer($("a-titre").value, gensAccueil, $("a-serie").value, $("a-genre").value); this.disabled = false;
+    if (r.ok) { msg("m-accueil", "Fichier pris en charge, le compte rendu arrivera dans la liste ci-dessous.", "ok"); revListe = -1; } else if (r.erreur) msg("m-accueil", r.erreur);
+  };
+  $("b-preparer").onclick = async function () {
+    var o = $("a-serie"); montrer("fiche"); $("f-titre").textContent = o.options[o.selectedIndex].text; cacher($("f-texte"), true); cacher($("f-copier"), true); msg("m-fiche", "Je relis les réunions précédentes, une dizaine de secondes…", "alerte");
+    var r = await api.preparer(o.value); if (vue !== "fiche") return;
+    if (!r.ok) return msg("m-fiche", "Impossible pour l'instant : " + r.erreur + ".");
+    msg("m-fiche", ""); $("f-texte").textContent = r.reponse; cacher($("f-texte"), false); cacher($("f-copier"), false);
+  };
+  $("f-copier").onclick = async function () { msg("m-fiche", await api.copier($("f-texte").textContent) ? "Fiche copiée." : "Copie impossible, réessayez.", "ok"); };
+  $("b-presentiel").onclick = function () { demarrer("presentiel"); };
+  $("b-visio").onclick = function () { demarrer("visio"); };
+  $("r-titre").onchange = $("r-notes").oninput = envoyerModifs;
+  $("b-arreter").onclick = async function () { this.disabled = true; await envoyerModifs(); await api.arreter(); };
+  $("b-actualiser").onclick = async function () { this.disabled = true; var r = await api.actualiser(); this.disabled = false; if (!r.ok) msg("m-accueil", r.erreur); };
+
+  /* ---------- relecture */
+  var doc, appris, son, ordre = [];
+  var REP = /\[((?:\d+:)?\d\d:\d\d)\]/;
+  function secondes(t) { return t.split(":").reduce(function (s, x) { return s * 60 + Number(x); }, 0); }
+  function decoupe(l) { var m = /^\[([\d:]+)\] Intervenant (\S+) : ([\s\S]*)$/.exec(l); return m ? { t: m[1], s: secondes(m[1]), qui: m[2], texte: m[3] } : { t: "", s: 0, qui: "", texte: l }; }
+  function nomVoix(l) { var i = doc.intervenants.filter(function (x) { return x.label === l; })[0]; return i && i.nom ? i.nom : l ? "Intervenant " + l : ""; }
+  var CHAMPS = ["titre", "en_bref", "sujets", "decisions", "actions", "vigilance", "questions_ouvertes", "prochaine_etape", "message_suivi", "suivi"];
+
+  var LETTRE = "A-Za-zÀ-ÖØ-öø-ÿ0-9";
+  function motif(t) { return new RegExp("(^|[^" + LETTRE + "])" + t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "(?![" + LETTRE + "])", "gi"); }
+  function partout(avant, apres, aussiParoles) {
+    var n = 0, re = motif(avant);
+    function f(t) { return t.replace(re, function (m, d) { n++; return d + apres; }); }
+    function marcher(v) { if (typeof v === "string") return f(v); if (Array.isArray(v)) return v.map(marcher); if (v && typeof v === "object") { Object.keys(v).forEach(function (k) { if (k !== "priorite" && k !== "date") v[k] = marcher(v[k]); }); } return v; }
+    CHAMPS.forEach(function (k) { doc[k] = marcher(doc[k]); });
+    if (aussiParoles) doc.lignes = doc.lignes.map(function (l) { var i = l.indexOf(" : ") + 3; return l.slice(0, i) + f(l.slice(i)); });
+    return n;
+  }
+  function apprendre(terme, variante, type) { if (terme.trim().length > 1) appris.push({ terme: terme.trim(), variante: variante || "", type: type || "mot" }); }
+  var minuterie;
+  function garder() { clearTimeout(minuterie); var id = courant, d = doc, a = appris; minuterie = setTimeout(function () { if (courant === id) api.brouillon(id, { doc: d, appris: a }); }, 600); }
+
+  /* réécoute */
+  var lecteur = null, bouton = null;
+  function taire() { if (lecteur) { lecteur.pause(); lecteur = null; } if (bouton) { bouton.classList.remove("joue"); bouton = null; } }
+  async function ecouter(b, debut, duree) {
+    var meme = b === bouton; taire(); if (meme) return;
+    bouton = b; b.classList.add("joue");
+    var u = await api.extrait(courant, Math.max(0, debut - 0.4), duree);
+    if (bouton !== b) return;
+    if (!u) { taire(); msg("m-relire", "Le son de cette réunion n'est plus sur ce PC.", "alerte"); return; }
+    lecteur = new Audio(u); lecteur.onended = taire; lecteur.play().catch(taire);
+  }
+  function boutonEcoute(parent, i, texte) {
+    var p = ordre[i], suite = ordre[i + 1], b = el("button", "ecouter", (son ? "▶ " : "") + (texte || p.t), parent);
+    b.disabled = !son; b.title = son ? "Écouter ce passage" : "";
+    b.onclick = function () { ecouter(b, p.s, suite ? Math.max(2, suite.s - p.s + 0.8) : 30); };
+    return b;
+  }
+
+  /* texte modifiable avec repères [12:03] cliquables */
+  function lireTexte(n) { var t = ""; n.childNodes.forEach(function (c) { t += c.nodeType === 3 ? c.data : c.dataset && c.dataset.rep ? "[" + c.dataset.rep + "]" : c.nodeName === "BR" ? "\n" : lireTexte(c); }); return t.replace(/\u00a0/g, " "); }
+  function ed(parent, nom, classe, texte, vide, change) {
+    var e = el(nom, classe, null, parent); e.contentEditable = "plaintext-only"; e.dataset.vide = vide || "À compléter"; e.spellcheck = false;
+    String(texte || "").split(/(\[(?:\d+:)?\d\d:\d\d\])/).forEach(function (m) {
+      var x = REP.exec(m);
+      if (x && x[0] === m) { var c = el("span", "rep", x[1], e); c.dataset.rep = x[1]; c.contentEditable = "false"; c.title = "Voir ce passage"; c.onclick = function () { allerA(secondes(x[1])); }; }
+      else if (m) e.appendChild(document.createTextNode(m));
+    });
+    e.oninput = function () { change(lireTexte(e).trim()); garder(); };
+    return e;
+  }
+  function allerA(s) {
+    var i = 0; ordre.forEach(function (p, k) { if (p.s <= s) i = k; });
+    $("l-cherche").value = ""; onglet("mots");
+    var l = $("l-lignes").children[i]; if (!l) return;
+    document.querySelectorAll(".replique.vise").forEach(function (x) { x.classList.remove("vise"); });
+    l.classList.add("vise"); l.scrollIntoView({ block: "center" });
+  }
+
+  function puces(z, titre, cle, vide) {
+    el("h2", "", titre, z); var c = el("div", "", null, z);
+    function rendre(dernier) {
+      c.textContent = "";
+      doc[cle].forEach(function (t, i) {
+        var l = el("div", "puce", null, c), e = ed(l, "div", "", t, vide, function (v) { doc[cle][i] = v; });
+        var x = el("button", "oter", "×", l); x.title = "Retirer"; x.onclick = function () { doc[cle].splice(i, 1); rendre(); garder(); };
+        if (dernier && i === doc[cle].length - 1) e.focus();
+      });
+      el("button", "ajout", "+ Ajouter", c).onclick = function () { doc[cle].push(""); rendre(true); };
     }
-    try {
-      micro = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: type === "visio", noiseSuppression: true, autoGainControl: true, channelCount: 1 } });
-    } catch (e) {
-      if (ecran) ecran.getTracks().forEach(function (t) { t.stop(); });
-      message("m-prepa", "Accès au micro refusé. Autorisez le micro pour cette page dans les réglages du navigateur, puis réessayez.");
-      return;
-    }
-    flux = [micro].concat(ecran ? [ecran] : []);
-    contexte = new (window.AudioContext || window.webkitAudioContext)();
-    var dest = contexte.createMediaStreamDestination();
-    analyseur = contexte.createAnalyser(); analyseur.fftSize = 512;
-    var srcMicro = contexte.createMediaStreamSource(micro);
-    srcMicro.connect(analyseur);
-    if (ecran) {
-      srcMicro.connect(dest);
-      var src = contexte.createMediaStreamSource(new MediaStream(ecran.getAudioTracks()));
-      src.connect(dest); src.connect(analyseur);
-      ecran.getTracks().forEach(function (t) {
-        t.addEventListener("ended", function () {
-          if (enregistreur && enregistreur.state === "recording") { message("m-rec", "Partage arrêté : fin de l'enregistrement.", "alerte"); arreter(); }
-        });
+    rendre();
+  }
+  function rendreDoc() {
+    var z = $("o-doc"); z.textContent = "";
+    ed(z, "div", "bref", doc.en_bref, "L'essentiel en deux phrases", function (v) { doc.en_bref = v; });
+    if (doc.suivi.length) {
+      el("h2", "", "Depuis la dernière réunion", z);
+      if (doc.precedente) el("p", "aide", "Actions encore ouvertes après « " + doc.precedente.titre + " » (" + (doc.precedente.debut || "").slice(0, 10) + "). Leur statut sera mis à jour dans Notion.", z);
+      doc.suivi.forEach(function (x) {
+        var l = el("div", "suivi", null, z), d = el("div", "", null, l); d.appendChild(document.createTextNode((x.qui ? x.qui + " : " : "") + x.action + (x.echeance ? " (pour " + x.echeance + ")" : "")));
+        ed(d, "div", "aide", x.commentaire, "Ajouter une précision", function (v) { x.commentaire = v; });
+        var m = el("select", "", null, l); m.setAttribute("aria-label", "Statut de : " + x.action); options(m, [["non_evoque", "Pas évoquée"], ["en_cours", "En cours"], ["fait", "Fait"], ["abandonne", "Abandonnée"]], x.statut); m.onchange = function () { x.statut = m.value; garder(); };
       });
     }
-    fluxEnreg = ecran ? dest.stream : micro;
-    afficherNiveau();
-    mime = choisirFormat();
-    segments = [];
-    session = {
-      type: type,
-      titre: $("p-titre").value.trim() || "Réunion",
-      participants: $("p-part").value.split(",").map(function (s) { return s.trim(); }).filter(Boolean).map(function (n) { return { nom: n, email: "" }; }),
-      debut: new Date(),
-      continuer: true
-    };
-    nouvelEnregistreur();
-    enregistreur.start(10000);
-    rotation = setInterval(function () { if (enregistreur && enregistreur.state === "recording") enregistreur.stop(); }, SEGMENT_MS);
-    debut = Date.now();
-    $("rec-type").textContent = type === "visio" ? "Enregistrement de la visio" : "Enregistrement en cours";
-    $("rec-titre").textContent = session.titre;
-    message("m-rec", type === "visio" ? "Vous pouvez revenir à votre visio : laissez simplement cet onglet ouvert." : "", "alerte");
-    tic = setInterval(function () {
-      var s = Math.floor((Date.now() - debut) / 1000);
-      $("chrono").textContent = Math.floor(s / 3600) + ":" + String(Math.floor(s % 3600 / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0");
-    }, 500);
-    garderEcranAllume();
-    montrer("vue-rec");
-  }
-  $("b-presentiel").addEventListener("click", function () { demarrer("presentiel"); });
-  $("b-visio").addEventListener("click", function () { demarrer("visio"); });
-
-  function arreter() {
-    if (!enregistreur || !session || !session.continuer) return;
-    $("b-arreter").disabled = true;
-    session.continuer = false;
-    session.duree = Math.round((Date.now() - debut) / 1000);
-    session.fin = terminer;
-    clearInterval(rotation); clearInterval(tic);
-    enregistreur.stop();
-  }
-  $("b-arreter").addEventListener("click", arreter);
-
-  function terminer() {
-    couperFlux();
-    enregistreur = null; analyseur = null;
-    try { contexte && contexte.close(); } catch (e) {}
-    try { verrou && verrou.release(); } catch (e) {}
-    $("b-arreter").disabled = false;
-    if (session.duree < 20) {
-      montrer("vue-envoi");
-      $("envoi-titre").textContent = "Enregistrement trop court";
-      message("m-envoi", "Moins de 20 secondes : rien n'a été envoyé.", "alerte");
-      ["b-reessayer", "b-telecharger"].forEach(function (b) { $(b).classList.add("masque"); });
-      $("b-retour").classList.remove("masque");
-      return;
+    puces(z, "Décisions", "decisions", "Ce qui est acté");
+    el("h2", "", "Actions", z); var c = el("div", "", null, z);
+    function actions(dernier) {
+      c.textContent = "";
+      if (doc.actions.length) { var t = el("div", "act tetes", null, c); ["Qui", "Quoi", "Pour quand", "", ""].forEach(function (x) { el("span", "", x, t); }); }
+      doc.actions.forEach(function (a, i) {
+        var l = el("div", "act", null, c), q = ed(l, "div", "qui", a.qui, "Qui ?", function (v) { a.qui = v; });
+        ed(l, "div", "quoi", a.quoi, "Quoi ?", function (v) { a.quoi = v; }); var quand = el("div", "", null, l); ed(quand, "div", "", a.echeance, "Sans date", function (v) { a.echeance = v; });
+        var j = el("input", "", null, quand); j.type = "date"; j.value = a.date || ""; j.title = "Date utilisée pour les rappels"; j.setAttribute("aria-label", "Date de l'action"); j.onchange = function () { a.date = j.value; garder(); };
+        var p = el("button", "prio" + (a.priorite === "haute" ? " haute" : ""), a.priorite === "haute" ? "Prioritaire" : "Normale", l); p.title = "Changer la priorité"; p.onclick = function () { a.priorite = a.priorite === "haute" ? "normale" : "haute"; actions(); garder(); };
+        var x = el("button", "oter", "×", l); x.title = "Retirer"; x.onclick = function () { doc.actions.splice(i, 1); actions(); garder(); };
+        if (dernier && i === doc.actions.length - 1) q.focus();
+      });
+      el("button", "ajout", "+ Ajouter une action", c).onclick = function () { doc.actions.push({ qui: "", quoi: "", echeance: "", date: "", priorite: "normale" }); actions(true); };
     }
-    var base = (session.type === "visio" ? "web" : "tel") + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
-    enAttente = segments.map(function (b, i) { return { blob: b, partie: segments.length > 1 ? (i + 1) + "/" + segments.length : "", id: base + (segments.length > 1 ? "-" + (i + 1) : "") }; });
-    envoyerTout();
-  }
-
-  async function envoyerUn(item) {
-    var f = new FormData();
-    f.append("audio", item.blob, "reunion." + extension(item.blob.type));
-    f.append("reunion_id", item.id);
-    f.append("organisateur_email", moi.email);
-    f.append("organisateur_nom", moi.nom || moi.email);
-    f.append("titre", session.titre);
-    f.append("participants", JSON.stringify(session.participants));
-    f.append("source", session.type === "visio" ? "pc" : "telephone");
-    f.append("debut", maintenant(session.debut));
-    f.append("duree_s", String(session.duree));
-    f.append("partie", item.partie);
-    f.append("test", "false");
-    var r = await fetch(ENVOI, { method: "POST", headers: { "x-lyo-code": moi.code }, body: f });
-    if (r.status === 400) {
-      var j = {}; try { j = await r.json(); } catch (e) {}
-      throw new Error("refus:" + (j.erreur || "requête refusée"));
+    actions();
+    el("h2", "", "Ce qui a été discuté", z); var g = el("div", "", null, z);
+    function sujets(dernier) {
+      g.textContent = "";
+      doc.sujets.forEach(function (s, i) {
+        var l = el("div", "sujet", null, g), d = el("div", "", null, l), h = ed(d, "h3", "", s.titre, "Titre du sujet", function (v) { s.titre = v; });
+        ed(d, "div", "", s.texte, "Ce qui s'est dit, et la conclusion", function (v) { s.texte = v; });
+        var x = el("button", "oter", "×", l); x.title = "Retirer ce sujet"; x.style.marginTop = "18px"; x.onclick = function () { doc.sujets.splice(i, 1); sujets(); garder(); };
+        if (dernier && i === doc.sujets.length - 1) h.focus();
+      });
+      el("button", "ajout", "+ Ajouter un sujet", g).onclick = function () { doc.sujets.push({ titre: "", texte: "" }); sujets(true); };
     }
-    if (!r.ok) throw new Error("HTTP " + r.status);
+    sujets();
+    puces(z, "Points de vigilance", "vigilance", "Ce qui peut coincer"); puces(z, "Questions ouvertes", "questions_ouvertes", "Ce qui attend une réponse");
+    el("h2", "", "Prochaine étape", z); ed(z, "div", "", doc.prochaine_etape, "Prochain rendez-vous ou jalon", function (v) { doc.prochaine_etape = v; });
+    el("h2", "", "Services concernés", z); var p = el("div", "puces", null, z);
+    CATEGORIES.forEach(function (n) { var l = el("label", "", null, p), x = el("input", "", null, l); x.type = "checkbox"; x.checked = doc.categories.indexOf(n) >= 0; l.appendChild(document.createTextNode(n)); x.onchange = function () { doc.categories = doc.categories.filter(function (c) { return c !== n; }).concat(x.checked ? [n] : []); garder(); }; });
+    var m = $("o-message"); m.textContent = "";
+    el("p", "aide", "Prêt à coller dans un mail ou sur Slack, avec le bouton « Copier ».", m).style.marginBottom = "12px";
+    ed(m, "div", "", doc.message_suivi, "Aucun message proposé", function (v) { doc.message_suivi = v; });
+    if (doc.type_reunion !== "entretien") envoiSlack(m);
   }
-
-  async function envoyerTout() {
-    montrer("vue-envoi");
-    $("envoi-titre").textContent = "Envoi en cours…";
-    message("m-envoi", "Ne fermez pas cette page.", "alerte");
-    ["b-reessayer", "b-telecharger", "b-retour"].forEach(function (b) { $(b).classList.add("masque"); });
-    try {
-      while (enAttente.length) { await envoyerUn(enAttente[0]); enAttente.shift(); }
-      $("envoi-titre").textContent = "Envoyé";
-      message("m-envoi", "Le compte rendu apparaîtra dans « Mes comptes rendus à relire » d'ici quelques minutes (environ le quart de la durée de la réunion).", "ok");
-      $("b-retour").classList.remove("masque");
-      clearInterval(minuteur);
-      var n = 0;
-      minuteur = setInterval(function () { n++; chargerARelire(); if (n > 40) clearInterval(minuteur); }, 30000);
-    } catch (e) {
-      var msg = String(e.message || e);
-      $("envoi-titre").textContent = "Envoi impossible";
-      if (msg.indexOf("refus:") === 0) message("m-envoi", "Envoi refusé : " + msg.slice(6) + ".", "erreur");
-      else message("m-envoi", "Pas de connexion ou serveur indisponible. L'enregistrement est gardé tant que cette page reste ouverte.", "erreur");
-      $("b-reessayer").classList.remove("masque");
-      $("b-telecharger").classList.remove("masque");
-    }
+  function envoiSlack(m) {
+      var s = el("div", "filtres", null, m), c = el("select", "", null, s); c.setAttribute("aria-label", "Canal Slack"); options(c, [["", "Choisir un canal Slack"]].concat(CANAUX.map(function (x) { return [x[0], "#" + x[1]]; })), "");
+      var b = el("button", "secondaire", "Envoyer dans Slack", s); b.id = "b-slack"; b.disabled = true; c.onchange = function () { b.disabled = !c.value; };
+      b.onclick = async function () {
+        var nom = c.options[c.selectedIndex].text, t = sansRep(doc.message_suivi); if (!t) return;
+        if (!await demander("Envoyer dans " + nom + " ?", "Toutes les personnes du canal verront ce message tout de suite.", "Envoyer")) return;
+        b.disabled = true; msg("m-relire", "Envoi dans Slack…", "alerte");
+        var r = await api.slack(c.value, "*" + echapper(doc.titre) + "*\n" + echapper(t));
+        if (r.ok) { b.textContent = "Envoyé dans " + nom; msg("m-relire", "Message envoyé dans " + nom + ".", "ok"); } else { b.disabled = false; msg("m-relire", "Slack n'a pas reçu le message : " + r.erreur + "."); }
+        window.scrollTo(0, 0);
+      };
   }
-  $("b-reessayer").addEventListener("click", envoyerTout);
-  $("b-telecharger").addEventListener("click", function () {
-    enAttente.forEach(function (it, i) {
-      var a = document.createElement("a");
-      a.href = URL.createObjectURL(it.blob);
-      a.download = "reunion-" + (i + 1) + "." + extension(it.blob.type);
-      document.body.appendChild(a); a.click(); a.remove();
+  function surligner(z, texte, cherche) {
+    if (!cherche) { z.appendChild(document.createTextNode(texte)); return; }
+    var bas = texte.toLowerCase(), c = cherche.toLowerCase(), i = 0, k;
+    while ((k = bas.indexOf(c, i)) >= 0) { z.appendChild(document.createTextNode(texte.slice(i, k))); el("mark", "", texte.slice(k, k + c.length), z); i = k + c.length; }
+    z.appendChild(document.createTextNode(texte.slice(i)));
+  }
+  function rendreLignes() {
+    var z = $("l-lignes"), c = $("l-cherche").value.trim(), n = 0; z.textContent = ""; ordre = doc.lignes.map(decoupe);
+    ordre.forEach(function (p, i) {
+      var l = el("div", "replique", null, z), g = el("div", "", null, l); boutonEcoute(g, i);
+      var d = el("div", "", null, l); el("b", "", nomVoix(p.qui) + " : ", d); surligner(d, p.texte, c);
+      if (c && p.texte.toLowerCase().indexOf(c.toLowerCase()) < 0) cacher(l, true); else n++;
     });
-  });
-  $("b-retour").addEventListener("click", function () { ouvrirAccueil(); });
+    if (!n) el("div", "vide", c ? "Aucun passage ne contient « " + c + " »." : "Conversation vide.", z);
+  }
+  function nommer(it, nom) {
+    var avant = it.nom || "Intervenant " + it.label, apres = nom || "Intervenant " + it.label;
+    if (avant !== apres && !doc.intervenants.some(function (x) { return x !== it && x.nom && x.nom === it.nom; })) partout(avant, apres, false);
+    it.nom = nom; it.certitude = nom ? "haute" : ""; toutRendre(); garder();
+  }
+  function rendreVoix() {
+    var z = $("l-voix").lastElementChild; z.textContent = ""; cacher($("l-voix"), !doc.intervenants.length);
+    var proposes = Array.from(new Set((doc.participants || []).concat(doc.intervenants.map(function (x) { return x.nom; }).filter(Boolean))));
+    var connues = doc.intervenants.filter(function (it) { return it.nom || it.passe; }); cacher($("l-voix"), !connues.length);
+    connues.forEach(function (it) {
+      var l = el("div", "locuteur", null, z), g = el("div", "", null, l), d = el("div", "", null, l);
+      el("b", "", nomVoix(it.label), g); el("p", "aide", (it.part ? it.part + " % du temps" : "") + (it.nom && it.certitude !== "haute" ? (it.part ? " · " : "") + "à vérifier" : ""), g);
+      extraitVoix(it, d); nomsVoix(it, d, proposes);
+    });
+  }
+  function extraitVoix(it, d) {
+      var i = 0; ordre.forEach(function (p, k) { if (p.qui === it.label && p.texte.length > (ordre[i].qui === it.label ? ordre[i].texte.length : 0) && p.texte.length < 260) i = k; });
+      if (ordre[i] && ordre[i].qui === it.label) { var q = el("p", "extrait", null, d); boutonEcoute(q, i, son ? "Écouter" : ordre[i].t); q.appendChild(document.createTextNode("  « " + (ordre[i].texte.length > 170 ? ordre[i].texte.slice(0, 170) + "…" : ordre[i].texte) + " »")); }
+  }
+  function nomsVoix(it, d, proposes) {
+      var c = el("div", "gens", null, d), noms_ = proposes.concat(annuaire.filter(function (n) { return proposes.indexOf(n) < 0; }).slice(0, proposes.length ? 4 : 10));
+      noms_.forEach(function (n) { var b = el("button", "pers" + (it.nom === n ? " pris" : ""), n, c); b.setAttribute("aria-pressed", it.nom === n); b.onclick = function () { nommer(it, it.nom === n ? "" : n); }; });
+      var x = el("input", "", null, c); x.type = "text"; x.placeholder = "Autre nom…"; x.setAttribute("aria-label", "Autre nom pour " + nomVoix(it.label)); x.onkeydown = function (e) { if (e.key === "Enter") x.blur(); }; x.onchange = function () { if (x.value.trim()) nommer(it, x.value.trim()); };
+      return c;
+  }
+  function voixInconnues() { return doc.intervenants.filter(function (it) { return !it.nom && !it.passe; }); }
+  function repondre(q, reponse) {
+    var n = 0, autres = q.type === "personne" ? q.propositions || [] : [];  // un même nom est souvent transcrit de plusieurs façons
+    [q.entendu].concat(autres).forEach(function (v) {
+      if (v && v !== reponse) { var k = partout(v, reponse, true); n += k; if (k && q.type !== "chiffre") apprendre(reponse, v, q.type); }
+    });
+    if (q.type !== "chiffre" && !n) apprendre(reponse, "", q.type);
+    doc.a_verifier.splice(doc.a_verifier.indexOf(q), 1); toutRendre(); garder();
+    msg("m-relire", (n ? "« " + reponse + " » corrigé à " + n + (n > 1 ? " endroits" : " endroit") : "« " + reponse + " » confirmé") + (q.type === "chiffre" ? "." : " et retenu pour la suite."), "ok");
+  }
+  function rendreQuestions() {
+    var b = $("l-questions"), z = b.lastElementChild, inconnues = voixInconnues(), n = doc.a_verifier.length + inconnues.length; cacher(b, !n); z.textContent = "";
+    b.querySelector("h2").textContent = n > 1 ? n + " questions pour vous" : "Une question pour vous";
+    var proposes = Array.from(new Set((doc.participants || []).concat(doc.intervenants.map(function (x) { return x.nom; }).filter(Boolean))));
+    inconnues.forEach(function (it) {
+      var c = el("div", "question", null, z); el("p", "q", doc.intervenants.length > 1 ? "Qui parle ici ?" + (it.part ? " Cette voix fait " + it.part + " % de la réunion." : "") : "Qui parlait pendant cette réunion ?", c);
+      extraitVoix(it, c); var g = nomsVoix(it, c, proposes);
+      el("button", "ajout", "Je ne sais pas", g).onclick = function () { it.passe = true; toutRendre(); garder(); };
+    });
+    doc.a_verifier.forEach(function (q) {
+      var c = el("div", "question", null, z); el("p", "q", q.question, c);
+      var i = ordre.findIndex(function (p) { return p.texte.toLowerCase().indexOf(q.entendu.toLowerCase()) >= 0; });
+      if (i >= 0) {
+        var p = el("p", "cite", null, c), t = ordre[i].texte, k = t.toLowerCase().indexOf(q.entendu.toLowerCase()), a = Math.max(0, k - 80); boutonEcoute(p, i, son ? "Écouter" : ordre[i].t);
+        p.appendChild(document.createTextNode("  " + nomVoix(ordre[i].qui) + " : « " + (a ? "…" : ""))); surligner(p, t.slice(a, k + q.entendu.length + 80), q.entendu); p.appendChild(document.createTextNode(k + q.entendu.length + 80 < t.length ? "… »" : " »"));
+      }
+      var g = el("div", "gens", null, c);
+      Array.from(new Set([q.entendu].concat(q.propositions || []))).forEach(function (v) { el("button", "pers", v, g).onclick = function () { repondre(q, v); }; });
+      var x = el("input", "", null, g); x.type = "text"; x.placeholder = "Autre réponse…"; x.setAttribute("aria-label", "Autre réponse"); x.onkeydown = function (e) { if (e.key === "Enter") x.blur(); }; x.onchange = function () { if (x.value.trim()) repondre(q, x.value.trim()); };
+      el("button", "ajout", "Je ne sais pas", g).onclick = function () { doc.a_verifier.splice(doc.a_verifier.indexOf(q), 1); rendreQuestions(); garder(); };
+    });
+  }
+  function toutRendre() { taire(); var h = $("l-tete"), y = window.scrollY; h.textContent = ""; h.className = ""; rendreTitre(h); rendreLignes(); rendreQuestions(); rendreVoix(); rendreDoc(); window.scrollTo(0, y); }
+  function rendreTitre(h) { var p = el("span", "doc", null, h); p.style.cssText = "display:block;padding:0;border:0;background:none;font-size:inherit;line-height:inherit"; ed(p, "span", "", doc.titre, "Titre de la réunion", function (v) { doc.titre = v; }).style.display = "block"; }
+  function onglet(o) {
+    ["doc", "mots", "message"].forEach(function (x) { cacher($("o-" + x), x !== o); });
+    document.querySelectorAll("[data-onglet]").forEach(function (b) { b.setAttribute("aria-selected", b.dataset.onglet === o); });
+    ongletVu = o;
+  }
+  var ongletVu = "doc";
+  document.querySelectorAll("[data-onglet]").forEach(function (b) { b.onclick = function () { onglet(b.dataset.onglet); }; });
+  $("l-cherche").oninput = rendreLignes;
 
-  window.addEventListener("beforeunload", function (e) {
-    if ((enregistreur && enregistreur.state === "recording") || enAttente.length) { e.preventDefault(); e.returnValue = ""; }
-  });
+  async function relire(id) {
+    var r = await api.lire(id); if (!r) return accueil();
+    var c = r.cr.contenu || {}, echec = r.cr.statut === "echec"; courant = id; son = r.son; annuaire = await api.personnes();
+    msg("m-relire", ""); cacher($("l-form"), echec); cacher($("b-valider"), echec); cacher($("b-copier"), echec);
+    $("l-infos").textContent = [c.debut, c.duree_min ? c.duree_min + " min" : "", c.source === "telephone" ? "en présentiel" : "en visio", c.partie ? "partie " + c.partie : "", c.test ? "Essai" : ""].filter(Boolean).join(" · ");
+    montrer("relire");
+    if (echec) { $("l-tete").textContent = r.cr.titre || "Réunion"; msg("m-relire", "La transcription a échoué : " + (c.erreur || "erreur inconnue") + ". Vous pouvez supprimer cette ligne."); return; }
+    doc = r.brouillon ? r.brouillon.doc : JSON.parse(JSON.stringify(c)); appris = r.brouillon ? r.brouillon.appris : [];
+    if (!doc.sujets) { doc.en_bref = doc.resume || ""; doc.sujets = (doc.points_cles || []).length ? [{ titre: "Points clés", texte: doc.points_cles.join("\n") }] : []; }  // anciens comptes rendus
+    ["sujets", "decisions", "actions", "vigilance", "questions_ouvertes", "a_verifier", "intervenants", "lignes", "categories", "participants", "suivi"].forEach(function (k) { if (!Array.isArray(doc[k])) doc[k] = []; });
+    ["titre", "en_bref", "prochaine_etape", "message_suivi"].forEach(function (k) { doc[k] = doc[k] || ""; });
+    $("l-cherche").value = ""; toutRendre(); onglet(c.avertissement ? "mots" : "doc"); window.scrollTo(0, 0);
+    if (c.avertissement) msg("m-relire", c.avertissement, "alerte");
+  }
 
-  if (moi && moi.email && moi.code) ouvrirAccueil(); else montrer("vue-connexion");
+  /* corriger un mot sélectionné */
+  document.addEventListener("mouseup", function (e) {
+    if (e.target.id === "corriger") return;
+    setTimeout(function () {
+      var s = window.getSelection(), t = s.toString().trim(), b = $("corriger");
+      if (vue !== "relire" || !t || t.length > 60 || /\n/.test(t) || !s.rangeCount || !s.anchorNode || !$("l-form").contains(s.anchorNode)) return cacher(b, true);
+      var q = s.getRangeAt(0).getBoundingClientRect(); if (!q.width) return cacher(b, true);
+      b.dataset.mot = t.replace(/^[\s.,;:!?«»"()]+|[\s.,;:!?«»"()]+$/g, ""); b.style.left = Math.max(8, q.left + window.scrollX) + "px"; b.style.top = q.bottom + window.scrollY + 6 + "px"; cacher(b, !b.dataset.mot);
+    }, 0);
+  });
+  $("corriger").onclick = async function () {
+    var mot = this.dataset.mot; cacher(this, true); window.getSelection().removeAllRanges();
+    if (!await demander("Corriger « " + mot + " » partout", "Dans le compte rendu et dans la conversation.", "Corriger", mot)) return;
+    var v = $("d-champ").value.trim(); if (!v || v === mot) return;
+    var n = partout(mot, v, true); if ($("d-memo").firstChild.checked) apprendre(v, mot, "mot");
+    toutRendre(); garder(); msg("m-relire", "« " + v + " » corrigé à " + n + (n > 1 ? " endroits." : " endroit."), "ok");
+  };
+
+  function echapper(t) { return t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+  function sansRep(t) { return t.replace(/\s*\[(?:\d+:)?\d\d:\d\d\]/g, "").trim(); }
+  function enTexte() {
+    var o = [doc.titre, $("l-infos").textContent, "", doc.en_bref];
+    function l(t, v) { if (v.length) o.push("", t.toUpperCase(), v.map(function (x) { return "- " + x; }).join("\n")); }
+    l("Depuis la dernière réunion", doc.suivi.map(function (x) { return { fait: "Fait", en_cours: "En cours", abandonne: "Abandonnée" }[x.statut] ? { fait: "Fait", en_cours: "En cours", abandonne: "Abandonnée" }[x.statut] + " : " + (x.qui ? x.qui + ", " : "") + x.action : ""; }).filter(Boolean));
+    l("Décisions", doc.decisions.filter(Boolean)); l("Actions", doc.actions.filter(function (a) { return a.quoi; }).map(function (a) { return (a.qui ? a.qui + " : " : "") + a.quoi + (a.echeance ? " (pour " + a.echeance + ")" : "") + (a.priorite === "haute" ? " – prioritaire" : ""); }));
+    doc.sujets.forEach(function (s) { o.push("", s.titre.toUpperCase(), s.texte); });
+    l("Points de vigilance", doc.vigilance.filter(Boolean)); l("Questions ouvertes", doc.questions_ouvertes.filter(Boolean));
+    if (doc.prochaine_etape) o.push("", "PROCHAINE ÉTAPE", doc.prochaine_etape);
+    return sansRep(o.join("\n"));
+  }
+  $("b-copier").onclick = async function () {
+    var quoi = { doc: "Compte rendu", mots: "Conversation", message: "Message" }[ongletVu];
+    var t = ongletVu === "doc" ? enTexte() : ongletVu === "message" ? doc.message_suivi : ordre.map(function (p) { return "[" + p.t + "] " + nomVoix(p.qui) + " : " + p.texte; }).join("\n");
+    msg("m-relire", await api.copier(t) ? quoi + " copié, il ne reste qu'à coller." : "Copie impossible, réessayez.", "ok"); window.scrollTo(0, 0);
+  };
+  async function decider(action) {
+    var bs = document.querySelectorAll("#v-relire .barre-bas button, #v-relire [data-retour]"); bs.forEach(function (b) { b.disabled = true; }); clearTimeout(minuterie);
+    msg("m-relire", action === "valider" ? "Envoi dans Notion…" : "Suppression…", "alerte"); window.scrollTo(0, 0);
+    var a = [];
+    if (action === "valider") {
+      doc.decisions = doc.decisions.filter(Boolean); doc.vigilance = doc.vigilance.filter(Boolean); doc.questions_ouvertes = doc.questions_ouvertes.filter(Boolean);
+      a = appris.concat(doc.intervenants.filter(function (i) { return i.nom && i.certitude === "haute" && annuaire.indexOf(i.nom) < 0; }).map(function (i) { return { terme: i.nom, variante: "", type: "personne" }; }));
+    }
+    var r = await api.decider(courant, action, action === "valider" ? doc : {}, a);
+    bs.forEach(function (b) { b.disabled = false; });
+    if (r.ok) { msg("m-relire", ""); courant = null; accueil(); } else { msg("m-relire", "Impossible pour l'instant : " + r.erreur); if (action === "valider") garder(); }
+  }
+  $("b-valider").onclick = async function () {
+    var n = doc.a_verifier.length + voixInconnues().length;
+    if (n && !await demander(n > 1 ? n + " questions restent sans réponse" : "Une question reste sans réponse", "Envoyer quand même le compte rendu dans Notion ?", "Envoyer")) return;
+    if (!doc.categories.length && !await demander("Aucun service coché", "Envoyer quand même ce compte rendu dans Notion ?", "Envoyer")) return;
+    decider("valider");
+  };
+  $("b-supprimer").onclick = async function () { if (await demander("Supprimer ce compte rendu ?", "Il ne sera pas envoyé dans Notion et ne pourra pas être récupéré.", "Supprimer")) decider("supprimer"); };
+  document.querySelectorAll("[data-retour]").forEach(function (b) { b.onclick = accueil; });
+
+  /* ---------- actions et réunions passées */
+  var filtre = "ouvertes";
+  function aujourdhui() { var d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+  function amoi(a) { var n = (etat.nom || "").toLowerCase(), q = (a.qui || "").toLowerCase(); return !!q && !!n && (n.indexOf(q) >= 0 || q.indexOf(n) >= 0 || q.split(/[ ,]+/).indexOf(n.split(" ")[0]) >= 0); }
+  async function actions() {
+    montrer("actions"); $("k-liste").textContent = ""; msg("m-actions", "Lecture des actions…", "alerte"); passe = await api.suivi(true);
+    if (vue !== "actions") return; msg("m-actions", passe.erreur ? "Liste indisponible : " + passe.erreur + "." : ""); rendreActions();
+  }
+  function rendreActions() {
+    var z = $("k-liste"), f = $("k-filtres"), j = aujourdhui(), ouverte = function (a) { return a.statut === "À faire" || a.statut === "En cours"; };
+    var F = { ouvertes: ["À faire", ouverte], moi: ["Les miennes", function (a) { return ouverte(a) && amoi(a); }], retard: ["En retard", function (a) { return ouverte(a) && a.date && a.date < j; }], finies: ["Terminées cette semaine", function (a) { return !ouverte(a); }] };
+    f.textContent = ""; z.textContent = "";
+    Object.keys(F).forEach(function (k) { var b = el("button", "pers" + (k === filtre ? " pris" : ""), F[k][0] + " (" + passe.actions.filter(F[k][1]).length + ")", f); b.setAttribute("aria-pressed", k === filtre); b.onclick = function () { filtre = k; rendreActions(); }; });
+    var l = passe.actions.filter(F[filtre][1]).sort(function (a, b) { return (a.date || "9") < (b.date || "9") ? -1 : 1; });
+    l.forEach(function (a) {
+      var li = el("div", "ligne", null, z), d = el("div", "", null, li), t = el("b", "", a.quoi, d); t.style.whiteSpace = "normal";
+      var p = el("p", "aide", (a.qui || "Sans responsable") + " · ", d), tard = ouverte(a) && a.date && a.date < j; el("span", tard ? "retard" : "", a.date ? a.date.split("-").reverse().join("/") + (tard ? ", en retard" : "") : a.echeance || "sans date", p); p.appendChild(document.createTextNode(" · " + a.reunion));
+      if (a.url) el("button", "discret", "Compte rendu", li).onclick = function () { api.ouvrir_notion(a.url); };
+      var s = el("select", "", null, li); s.setAttribute("aria-label", "Statut de : " + a.quoi); options(s, STATUTS.map(function (x) { return [x, x]; }), a.statut);
+      s.onchange = async function () { s.disabled = true; var r = await api.statut(a.id, s.value); s.disabled = false; if (r.ok) { a.statut = s.value; msg("m-actions", ""); rendreActions(); } else { s.value = a.statut; msg("m-actions", "Changement non enregistré : " + r.erreur + "."); } };
+    });
+    if (!l.length) el("div", "vide", passe.actions.length ? "Rien dans cette liste." : "Aucune action pour l'instant. Elles arrivent ici dès qu'un compte rendu est validé.", z);
+  }
+  $("b-actions").onclick = actions;
+  async function retrouver() {
+    montrer("demander"); $("q-texte").value = ""; cacher($("q-bloc"), true); msg("m-demander", ""); passe = await api.suivi(false); if (vue !== "demander") return;
+    var z = $("q-liste"); z.textContent = ""; $("q-aide").textContent = "Posez votre question comme à un collègue. La réponse s'appuie sur les comptes rendus validés et cite les réunions concernées.";
+    passe.reunions.forEach(function (r) { var l = el("div", "ligne", null, z), d = el("div", "", null, l); el("b", "", r.titre, d); el("p", "aide", [(r.debut || "").slice(0, 16), r.organisateur_nom].filter(Boolean).join(" · "), d); if (r.url) el("button", "discret", "Ouvrir", l).onclick = function () { api.ouvrir_notion(r.url); }; });
+    if (!passe.reunions.length) el("div", "vide", "Aucune réunion validée pour l'instant. Les prochaines s'ajouteront ici.", z);
+    $("q-texte").focus();
+  }
+  $("b-demander").onclick = retrouver;
+  $("q-envoi").onclick = async function () {
+    var b = this, q = $("q-texte").value.trim(); if (q.length < 4 || b.disabled) return; b.disabled = true; cacher($("q-bloc"), true); msg("m-demander", "Recherche dans les comptes rendus…", "alerte");
+    var r = await api.question(q); b.disabled = false; if (!r.ok) return msg("m-demander", "Pas de réponse : " + r.erreur + ".");
+    msg("m-demander", ""); $("q-reponse").textContent = r.reponse; var z = $("q-sources"); z.textContent = "";
+    r.sources.forEach(function (x) { el("button", "pers", x.titre + " · " + (x.debut || "").slice(0, 10), z).onclick = function () { api.ouvrir_notion(x.url); }; }); cacher($("q-bloc"), false);
+  };
+  $("q-texte").onkeydown = function (e) { if (e.key === "Enter") $("q-envoi").click(); };
+
+  /* ---------- mémoire */
+  var mem = [];
+  async function memoire() { montrer("memoire"); $("x-mot").value = ""; msg("m-memoire", ""); mem = await api.memoire(); rendreMem(); }
+  function rendreMem() {
+    var z = $("x-liste"), c = $("x-mot").value.trim().toLowerCase(), n = 0; z.textContent = "";
+    mem.forEach(function (m) {
+      if (c && (m.terme + " " + m.variantes).toLowerCase().indexOf(c) < 0) return; n++;
+      var l = el("div", "mot", null, z), d = el("div", "", null, l); el("b", "", m.terme, d); el("span", "aide", "  " + ({ personne: "personne", marque: "marque" }[m.type] || "mot") + (m.variantes ? " · parfois entendu « " + m.variantes.split(" ; ").join(" », « ") + " »" : "") + (m.ajoute_par ? " · ajouté par " + m.ajoute_par : ""), d);
+      el("button", "discret", "Oublier", l).onclick = async function () { if (await demander("Oublier « " + m.terme + " » ?", "Le mot sera retiré de la mémoire de toute l'équipe.", "Oublier")) changer([], [m.terme]); };
+    });
+    if (!n) el("div", "vide", c ? "Pas encore dans la mémoire. Ajoutez-le avec les boutons ci-dessus." : "La mémoire est vide.", z);
+  }
+  async function changer(plus, moins) { msg("m-memoire", "Enregistrement…", "alerte"); var r = await api.changer_memoire(plus, moins); if (!r.ok) return msg("m-memoire", "Impossible pour l'instant : " + r.erreur); mem = await api.memoire(); $("x-mot").value = ""; rendreMem(); msg("m-memoire", plus.length ? "« " + plus[0].terme + " » est retenu." : "Mot oublié.", "ok"); }
+  $("x-mot").oninput = rendreMem;
+  $("x-ajout").onclick = function () { var v = $("x-mot").value.trim(); if (v.length > 1) changer([{ terme: v, type: "mot" }], []); else $("x-mot").focus(); };
+  $("x-pers").onclick = function () { var v = $("x-mot").value.trim(); if (v.length > 1) changer([{ terme: v, type: "personne" }], []); else $("x-mot").focus(); };
+  $("b-memoire").onclick = memoire;
+
+  $("b-reglages").onclick = function () { $("g-compte").textContent = (etat.nom ? etat.nom + " · " : "") + etat.email; $("g-auto").checked = etat.proposer_auto; $("g-demarrage").checked = etat.demarrage_auto; $("g-direct").checked = etat.direct_actif; $("g-son").checked = etat.garder_son; msg("m-reglages", ""); montrer("reglages"); };
+  $("g-auto").onchange = $("g-demarrage").onchange = $("g-direct").onchange = $("g-son").onchange = async function () { var r = await api.regler($("g-auto").checked, $("g-demarrage").checked, $("g-direct").checked, $("g-son").checked); msg("m-reglages", r.ok ? "" : r.erreur); };
+  $("b-fermer-reglages").onclick = accueil;
+  $("b-deconnexion").onclick = async function () { if (await demander("Changer de compte ?", "Il faudra ressaisir un e-mail et un code personnel.", "Continuer")) api.deconnecter(); };
+  $("b-quitter").onclick = async function () { if (await demander("Quitter l'appli ?", "Elle ne proposera plus d'enregistrer vos visios jusqu'au prochain lancement.", "Quitter")) api.quitter(); };
+
+  async function boucle() {
+    try { etat = await api.etat(MODE); if (MODE === "petite") majPetite(); else { $("version").textContent = etat.version; majGrande(); } } catch (e) { console.error(e); }
+    setTimeout(boucle, etat.enreg ? 200 : 500);
+  }
+  if (!(navigator.mediaDevices && navigator.mediaDevices.getDisplayMedia) || /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent)) cacher($("b-visio"), true);
+  function lancer() { api = window.pywebview.api; cacher($(MODE), false); boucle(); }
+  if (window.pywebview && window.pywebview.api) lancer(); else window.addEventListener("pywebviewready", lancer);
 })();
 </script>
 </body>
